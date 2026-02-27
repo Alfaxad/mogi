@@ -89,10 +89,15 @@ class Agent:
 
     def receive_advisor_message(self, message: str):
         """Receive a message from the human advisor."""
+        message = message.strip()
+        if not message:
+            return
         self.scratch.advisor_messages.append(message)
+        if len(self.scratch.advisor_messages) > 10:
+            self.scratch.advisor_messages = self.scratch.advisor_messages[-10:]
         self.scratch.advisor_message_pending = True
 
-    def get_advisor_context(self) -> str:
+    def get_advisor_context(self, clear: bool = True) -> str:
         """Format pending advisor messages for the LLM prompt."""
         if not self.scratch.advisor_message_pending:
             return ""
@@ -100,6 +105,8 @@ class Agent:
         context = "Your human advisor suggests:\n"
         for msg in messages:
             context += f'- "{msg}"\n'
+        if clear:
+            self.scratch.advisor_message_pending = False
         return context
 
     def update_location(self, new_location: tuple[int, int]):
@@ -107,9 +114,11 @@ class Agent:
         self.scratch.curr_location = new_location
 
     def start_conversation(self, partner: Agent):
-        """Begin a conversation with another agent."""
+        """Begin a conversation with another agent (updates both sides)."""
         self.scratch.chatting_with = partner.name
         self.conversation_partner = partner
+        partner.scratch.chatting_with = self.name
+        partner.conversation_partner = self
 
     def end_conversation(self):
         """End the current conversation."""

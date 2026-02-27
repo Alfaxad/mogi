@@ -71,7 +71,7 @@ Previous dialogue:
 {dialogue_history}
 
 What does {name} say next? Keep it natural, in character, and concise (1-3 sentences).
-{{"utterance": "what {name} says", "emotion": "current_emotion", "wants_to_continue": true/false}}
+{{"utterance": "what {name} says", "emotion": "current_emotion", "wants_to_continue": true}}
 
 Respond with JSON only."""
 

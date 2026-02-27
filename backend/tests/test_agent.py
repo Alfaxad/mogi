@@ -4,7 +4,7 @@ import pytest
 
 from mogi.agent.agent import Agent
 from mogi.agent.models import AgentConfig, AgentPersonality
-from mogi.world.models import World, TileType
+from mogi.world.models import World
 
 
 @pytest.fixture
