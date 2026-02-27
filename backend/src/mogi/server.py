@@ -1,6 +1,7 @@
 """Mogi FastAPI server with WebSocket support."""
 
 import logging
+from contextlib import asynccontextmanager
 
 import uvicorn
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
@@ -27,13 +28,29 @@ class ConnectionManager:
         logger.info("Client disconnected. Total connections: %d", len(self.active_connections))
 
     async def broadcast(self, message: dict) -> None:
+        """Send message to all connected clients."""
+        disconnected = []
         for connection in self.active_connections:
-            await connection.send_json(message)
+            try:
+                await connection.send_json(message)
+            except Exception as e:
+                logger.warning("Failed to send to client: %s", e)
+                disconnected.append(connection)
+        for connection in disconnected:
+            self.active_connections.remove(connection)
 
 
 manager = ConnectionManager()
 
-app = FastAPI(title="Mogi Backend", version="0.1.0")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    logger.info("Mogi server starting...")
+    yield
+    logger.info("Mogi server shutting down...")
+
+
+app = FastAPI(title="Mogi Backend", version="0.1.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
