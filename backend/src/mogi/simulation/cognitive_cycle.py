@@ -35,10 +35,12 @@ async def run_cognitive_tick(
     # 1. PERCEIVE
     perceived = agent.perceive(world, other_agents)
 
-    # 2. Handle advisor messages
+    # 2. Handle advisor messages (save context before clearing flag)
     advisor_response = None
+    advisor_ctx = ""
     if agent.scratch.advisor_message_pending:
         advisor_response = await _handle_advisor_message(agent, llm)
+        advisor_ctx = agent.get_advisor_context(clear=False)
         agent.scratch.advisor_message_pending = False
 
     # 3. PLAN -- Decide what to do
@@ -46,7 +48,7 @@ async def run_cognitive_tick(
         await _generate_daily_plan(agent, world, llm)
         agent.needs_daily_plan = False
 
-    action_result = await _decide_action(agent, world, perceived, llm)
+    action_result = await _decide_action(agent, world, perceived, llm, advisor_ctx=advisor_ctx)
 
     # 4. EXECUTE -- Carry out the decided action
     if action_result:
@@ -64,6 +66,9 @@ async def run_cognitive_tick(
 
     # 5. CONVERSE -- If near another agent and initiated conversation
     if action_result and action_result.get("action") == "talk_to":
+        target_name = action_result.get("target", "")
+        if target_name in other_agents and not agent.scratch.chatting_with:
+            agent.start_conversation(other_agents[target_name])
         convo = await _run_conversation_turn(agent, world, other_agents, llm)
         if convo:
             actions.append(convo)
@@ -88,7 +93,7 @@ async def _generate_daily_plan(agent: Agent, world: World, llm: LLMAdapter):
         name=agent.name,
         lifestyle=agent.config.lifestyle or "typical daily routine",
         currently=agent.config.personality.currently,
-        day=1,
+        day=world.day,
         spatial_memory=agent.spatial_memory.to_summary_string(world.name),
     )
 
@@ -114,6 +119,7 @@ async def _decide_action(
     world: World,
     perceived: list[dict],
     llm: LLMAdapter,
+    advisor_ctx: str = "",
 ) -> dict | None:
     """Use LLM to decide the agent's next action."""
     system = prompts.SYSTEM_AGENT.format(
@@ -137,10 +143,8 @@ async def _decide_action(
     )
 
     advisor_section = ""
-    if agent.config.is_player_controlled:
-        advisor_ctx = agent.get_advisor_context()
-        if advisor_ctx:
-            advisor_section = f"\n{advisor_ctx}\nConsider your advisor's suggestion in your decision."
+    if advisor_ctx:
+        advisor_section = f"\n{advisor_ctx}\nConsider your advisor's suggestion in your decision."
 
     zone = world.get_zone_at(*agent.scratch.curr_location)
     location_name = zone.name if zone else "unknown area"
@@ -177,7 +181,7 @@ def _execute_action(agent: Agent, world: World, action: dict) -> dict:
 
     if action_type == "move_to":
         # Find target location from world objects
-        for obj in world.objects.values():
+        for obj in world.objects:
             if target.lower() in obj.name.lower():
                 path = find_path(world, agent.scratch.curr_location, (obj.x, obj.y))
                 if path and len(path) > 0:
