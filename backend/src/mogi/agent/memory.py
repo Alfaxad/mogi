@@ -22,7 +22,7 @@ class MemoryNode(BaseModel):
     subject: str = ""
     predicate: str = ""
     obj: str = ""  # 'object' is reserved in Python
-    poignancy: int = 5  # 1-10 importance score
+    poignancy: int = Field(default=5, ge=1, le=10)
     created_at: datetime = Field(default_factory=datetime.now)
     last_accessed: datetime = Field(default_factory=datetime.now)
     keywords: list[str] = Field(default_factory=list)
@@ -123,7 +123,7 @@ class MemoryStream:
             if (
                 name_lower in node.description.lower()
                 or name_lower in node.subject.lower()
-                or node.other_agent and name_lower in node.other_agent.lower()
+                or (node.other_agent and name_lower in node.other_agent.lower())
             ):
                 results.append(node)
         results.sort(key=lambda m: m.created_at, reverse=True)
@@ -212,3 +212,7 @@ class ScratchMemory(BaseModel):
     # Perception params
     vision_radius: int = 8
     att_bandwidth: int = 5
+
+    # Reflection tracking
+    importance_trigger_max: int = 150
+    importance_trigger_curr: int = 150
