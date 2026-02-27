@@ -1,0 +1,260 @@
+{
+  "id": "small_town",
+  "name": "Small Town",
+  "grid_width": 30,
+  "grid_height": 30,
+  "time_hour": 6,
+  "time_minute": 0,
+  "day": 1,
+  "weather": "clear",
+
+  "water": [
+    {"x": 0, "y": 27, "w": 30, "h": 3}
+  ],
+
+  "roads": [
+    {"x": 14, "y": 0, "w": 2, "h": 27},
+    {"x": 0, "y": 12, "w": 30, "h": 2},
+    {"x": 5, "y": 5, "w": 1, "h": 8},
+    {"x": 5, "y": 5, "w": 9, "h": 1},
+    {"x": 24, "y": 5, "w": 1, "h": 8},
+    {"x": 16, "y": 5, "w": 9, "h": 1},
+    {"x": 5, "y": 18, "w": 9, "h": 1},
+    {"x": 16, "y": 18, "w": 9, "h": 1},
+    {"x": 5, "y": 18, "w": 1, "h": 6},
+    {"x": 24, "y": 18, "w": 1, "h": 6}
+  ],
+
+  "zones": [
+    {
+      "id": "town_square",
+      "name": "Town Square",
+      "description": "The central gathering place of the town with a beautiful fountain.",
+      "tile_rect": {"x": 10, "y": 8, "w": 4, "h": 4},
+      "tile_type": "floor"
+    },
+    {
+      "id": "cafe",
+      "name": "Rose Petal Cafe",
+      "description": "A cozy cafe serving fresh coffee and pastries.",
+      "tile_rect": {"x": 1, "y": 7, "w": 4, "h": 4},
+      "tile_type": "floor"
+    },
+    {
+      "id": "market",
+      "name": "Town Market",
+      "description": "An open-air market with stalls selling fresh produce and goods.",
+      "tile_rect": {"x": 17, "y": 7, "w": 6, "h": 4},
+      "tile_type": "floor"
+    },
+    {
+      "id": "park",
+      "name": "Riverside Park",
+      "description": "A peaceful park near the river with shady trees and benches.",
+      "tile_rect": {"x": 1, "y": 19, "w": 4, "h": 5},
+      "tile_type": "grass"
+    },
+    {
+      "id": "library",
+      "name": "Town Library",
+      "description": "A quiet library filled with books and a reading corner.",
+      "tile_rect": {"x": 7, "y": 19, "w": 4, "h": 4},
+      "tile_type": "floor"
+    },
+    {
+      "id": "workshop",
+      "name": "Maker's Workshop",
+      "description": "A creative space for crafting and building projects.",
+      "tile_rect": {"x": 17, "y": 19, "w": 5, "h": 4},
+      "tile_type": "floor"
+    },
+    {
+      "id": "homes_north",
+      "name": "North Residences",
+      "description": "A cluster of homes on the north side of town.",
+      "tile_rect": {"x": 1, "y": 1, "w": 4, "h": 4},
+      "tile_type": "floor"
+    },
+    {
+      "id": "homes_east",
+      "name": "East Residences",
+      "description": "A row of homes along the east side of town.",
+      "tile_rect": {"x": 25, "y": 1, "w": 4, "h": 4},
+      "tile_type": "floor"
+    }
+  ],
+
+  "objects": [
+    {
+      "id": "fountain",
+      "name": "Town Fountain",
+      "description": "A stone fountain in the center of the town square. Water gently flows from it.",
+      "x": 12,
+      "y": 9,
+      "zone_id": "town_square",
+      "actions": ["admire", "sit_nearby", "make_a_wish", "chat"]
+    },
+    {
+      "id": "town_bench_1",
+      "name": "Town Square Bench",
+      "description": "A wooden bench facing the fountain.",
+      "x": 10,
+      "y": 10,
+      "zone_id": "town_square",
+      "actions": ["sit", "rest", "chat", "people_watch"]
+    },
+    {
+      "id": "town_bench_2",
+      "name": "Town Square Bench",
+      "description": "A wooden bench under a small tree.",
+      "x": 13,
+      "y": 10,
+      "zone_id": "town_square",
+      "actions": ["sit", "rest", "chat", "people_watch"]
+    },
+    {
+      "id": "cafe_counter",
+      "name": "Cafe Counter",
+      "description": "The main counter where coffee and pastries are served.",
+      "x": 2,
+      "y": 7,
+      "zone_id": "cafe",
+      "actions": ["order_coffee", "order_pastry", "chat_with_barista"]
+    },
+    {
+      "id": "cafe_table_1",
+      "name": "Cafe Window Table",
+      "description": "A small table by the window with two chairs.",
+      "x": 1,
+      "y": 9,
+      "zone_id": "cafe",
+      "actions": ["sit", "eat", "drink_coffee", "chat", "read"]
+    },
+    {
+      "id": "cafe_table_2",
+      "name": "Cafe Corner Table",
+      "description": "A cozy corner table with comfortable seating.",
+      "x": 4,
+      "y": 10,
+      "zone_id": "cafe",
+      "actions": ["sit", "eat", "drink_coffee", "chat", "work"]
+    },
+    {
+      "id": "market_stall_produce",
+      "name": "Produce Stall",
+      "description": "A colorful stall selling fresh fruits and vegetables.",
+      "x": 18,
+      "y": 8,
+      "zone_id": "market",
+      "actions": ["browse", "buy_produce", "chat_with_vendor"]
+    },
+    {
+      "id": "market_stall_bread",
+      "name": "Bakery Stall",
+      "description": "A stall with freshly baked bread and rolls.",
+      "x": 20,
+      "y": 8,
+      "zone_id": "market",
+      "actions": ["browse", "buy_bread", "chat_with_baker", "smell_bread"]
+    },
+    {
+      "id": "market_stall_crafts",
+      "name": "Crafts Stall",
+      "description": "A stall selling handmade crafts and souvenirs.",
+      "x": 22,
+      "y": 8,
+      "zone_id": "market",
+      "actions": ["browse", "buy_craft", "admire", "chat_with_artisan"]
+    },
+    {
+      "id": "park_bench",
+      "name": "Park Bench",
+      "description": "A weathered bench under a large oak tree overlooking the river.",
+      "x": 2,
+      "y": 21,
+      "zone_id": "park",
+      "actions": ["sit", "rest", "enjoy_view", "feed_birds", "chat"]
+    },
+    {
+      "id": "park_garden",
+      "name": "Flower Garden",
+      "description": "A small garden with seasonal wildflowers.",
+      "x": 4,
+      "y": 20,
+      "zone_id": "park",
+      "actions": ["admire", "smell_flowers", "sketch", "photograph"]
+    },
+    {
+      "id": "library_desk",
+      "name": "Library Front Desk",
+      "description": "The librarian's desk with a check-out system.",
+      "x": 8,
+      "y": 19,
+      "zone_id": "library",
+      "actions": ["check_out_book", "return_book", "ask_librarian", "browse_catalog"]
+    },
+    {
+      "id": "library_reading_nook",
+      "name": "Reading Nook",
+      "description": "A quiet corner with comfortable chairs and good lighting.",
+      "x": 9,
+      "y": 21,
+      "zone_id": "library",
+      "actions": ["read", "study", "nap", "think"]
+    },
+    {
+      "id": "library_shelf",
+      "name": "Bookshelf",
+      "description": "Tall wooden shelves filled with books on every subject.",
+      "x": 10,
+      "y": 20,
+      "zone_id": "library",
+      "actions": ["browse_books", "search_topic", "organize"]
+    },
+    {
+      "id": "workshop_bench",
+      "name": "Workbench",
+      "description": "A sturdy workbench with tools and materials for crafting.",
+      "x": 19,
+      "y": 20,
+      "zone_id": "workshop",
+      "actions": ["craft", "build", "repair", "experiment"]
+    },
+    {
+      "id": "workshop_toolrack",
+      "name": "Tool Rack",
+      "description": "A wall rack with hammers, saws, and various hand tools.",
+      "x": 17,
+      "y": 21,
+      "zone_id": "workshop",
+      "actions": ["select_tool", "organize_tools", "inspect"]
+    },
+    {
+      "id": "workshop_supply_shelf",
+      "name": "Supply Shelf",
+      "description": "Shelves stocked with wood, metal, fabric, and other crafting supplies.",
+      "x": 21,
+      "y": 22,
+      "zone_id": "workshop",
+      "actions": ["browse_supplies", "gather_materials", "inventory"]
+    },
+    {
+      "id": "home_north_bed",
+      "name": "Bed",
+      "description": "A comfortable bed for sleeping and resting.",
+      "x": 2,
+      "y": 2,
+      "zone_id": "homes_north",
+      "actions": ["sleep", "rest", "nap"]
+    },
+    {
+      "id": "home_east_bed",
+      "name": "Bed",
+      "description": "A comfortable bed for sleeping and resting.",
+      "x": 27,
+      "y": 2,
+      "zone_id": "homes_east",
+      "actions": ["sleep", "rest", "nap"]
+    }
+  ]
+}
