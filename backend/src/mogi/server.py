@@ -2,10 +2,12 @@
 
 import logging
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 import uvicorn
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from mogi.api import router as api_router, get_engine
 from mogi.config import config
@@ -121,6 +123,12 @@ async def websocket_simulation(websocket: WebSocket) -> None:
 
     except WebSocketDisconnect:
         manager.disconnect(websocket)
+
+
+# Serve frontend static export (must be last — catch-all route)
+_frontend_out = Path(__file__).resolve().parent.parent.parent.parent / "frontend" / "out"
+if _frontend_out.is_dir():
+    app.mount("/", StaticFiles(directory=str(_frontend_out), html=True), name="frontend")
 
 
 def start() -> None:

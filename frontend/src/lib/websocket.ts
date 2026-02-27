@@ -8,7 +8,7 @@ export class WebSocketManager {
   private maxReconnectAttempts = 10;
   private reconnectTimeout: ReturnType<typeof setTimeout> | null = null;
 
-  constructor(url: string = "ws://localhost:8000/ws/simulation") {
+  constructor(url: string = typeof window !== "undefined" ? `ws://${window.location.host}/ws/simulation` : "ws://localhost:8000/ws/simulation") {
     this.url = url;
   }
 

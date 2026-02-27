@@ -17,14 +17,14 @@ export default function ScenarioSetup({ onStart }: ScenarioSetupProps) {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    fetch("http://localhost:8000/api/scenarios")
+    fetch("/api/scenarios")
       .then((r) => r.json())
       .then((data) => {
         const ids = data.scenarios || [];
         // Fetch full templates
         Promise.all(
           ids.map((s: { id: string }) =>
-            fetch(`http://localhost:8000/api/scenarios/${s.id}`).then((r) =>
+            fetch(`/api/scenarios/${s.id}`).then((r) =>
               r.json()
             )
           )
@@ -39,7 +39,7 @@ export default function ScenarioSetup({ onStart }: ScenarioSetupProps) {
     setError("");
 
     try {
-      const res = await fetch("http://localhost:8000/api/simulation/create", {
+      const res = await fetch("/api/simulation/create", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
