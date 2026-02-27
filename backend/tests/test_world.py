@@ -200,8 +200,8 @@ def test_world_to_client_state():
     assert state["name"] == "Test"
     assert state["grid_width"] == 3
     assert state["grid_height"] == 3
-    assert len(state["grid"]) == 3
-    assert len(state["grid"][0]) == 3
+    assert len(state["tiles"]) == 3
+    assert len(state["tiles"][0]) == 3
     assert state["time"] == "6:00 AM"
     assert state["day"] == 1
     assert state["weather"] == "clear"

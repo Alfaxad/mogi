@@ -181,7 +181,7 @@ def _execute_action(agent: Agent, world: World, action: dict) -> dict:
 
     if action_type == "move_to":
         # Find target location from world objects
-        for obj in world.objects:
+        for obj in world.objects.values():
             if target.lower() in obj.name.lower():
                 path = find_path(world, agent.scratch.curr_location, (obj.x, obj.y))
                 if path and len(path) > 0:

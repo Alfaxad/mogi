@@ -16,12 +16,16 @@ export default function ChatSidebar() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
+  const lastProcessedRef = useRef(0);
 
   const agent = playerAgent ? agents[playerAgent] : null;
 
   // Process events for chat responses
   useEffect(() => {
-    for (const event of events) {
+    const newEvents = events.slice(lastProcessedRef.current);
+    lastProcessedRef.current = events.length;
+
+    for (const event of newEvents) {
       if (event.type === "chat_response" && event.agent_id === playerAgent) {
         setMessages((prev) => [
           ...prev,

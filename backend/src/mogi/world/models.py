@@ -133,21 +133,23 @@ class World(BaseModel):
             "name": self.name,
             "grid_width": self.grid_width,
             "grid_height": self.grid_height,
-            "grid": [
+            "tiles": [
                 [{"x": tile.x, "y": tile.y, "type": tile.type.value, "zone_id": tile.zone_id}
                  for tile in row]
                 for row in self.grid
             ],
-            "zones": {
-                zone_id: {
+            "zones": [
+                {
                     "id": zone.id,
                     "name": zone.name,
                     "description": zone.description,
+                    "tiles": zone.tiles,
+                    "objects": zone.objects,
                 }
-                for zone_id, zone in self.zones.items()
-            },
-            "objects": {
-                obj_id: {
+                for zone in self.zones.values()
+            ],
+            "objects": [
+                {
                     "id": obj.id,
                     "name": obj.name,
                     "description": obj.description,
@@ -156,8 +158,8 @@ class World(BaseModel):
                     "zone_id": obj.zone_id,
                     "actions": obj.actions,
                 }
-                for obj_id, obj in self.objects.items()
-            },
+                for obj in self.objects.values()
+            ],
             "time": self.time_string(),
             "day": self.day,
             "weather": self.weather,
