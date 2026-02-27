@@ -7,6 +7,7 @@ import uvicorn
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 
+from mogi.api import router as api_router, get_engine
 from mogi.config import config
 
 logger = logging.getLogger(__name__)
@@ -47,6 +48,10 @@ manager = ConnectionManager()
 async def lifespan(app: FastAPI):
     logger.info("Mogi server starting...")
     yield
+    # Stop simulation on shutdown
+    engine = get_engine()
+    if engine and engine.running:
+        await engine.stop()
     logger.info("Mogi server shutting down...")
 
 
@@ -60,6 +65,9 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Include API routes
+app.include_router(api_router)
+
 
 @app.get("/health")
 async def health_check() -> dict:
@@ -70,16 +78,47 @@ async def health_check() -> dict:
 async def websocket_simulation(websocket: WebSocket) -> None:
     await manager.connect(websocket)
     try:
+        # Send current state if simulation exists
+        engine = get_engine()
+        if engine:
+            await websocket.send_json(engine.get_full_state())
+            # Set up broadcast callback
+            engine.set_broadcast_callback(manager.broadcast)
+
         while True:
             data = await websocket.receive_json()
             msg_type = data.get("type")
 
             if msg_type == "ping":
                 await websocket.send_json({"type": "pong"})
+
             elif msg_type == "advisor_message":
-                logger.info("Advisor message: %s", data.get("content", ""))
+                engine = get_engine()
+                if engine:
+                    agent_name = data.get("agent_name", "")
+                    message = data.get("content", "")
+                    engine.inject_advisor_message(agent_name, message)
+
+            elif msg_type == "start_simulation":
+                engine = get_engine()
+                if engine:
+                    engine.set_broadcast_callback(manager.broadcast)
+                    await engine.start()
+
+            elif msg_type == "stop_simulation":
+                engine = get_engine()
+                if engine:
+                    await engine.stop()
+
+            elif msg_type == "speed_change":
+                engine = get_engine()
+                if engine:
+                    speed = data.get("speed", 1)
+                    engine.speed = max(1, min(speed, 3))
+
             else:
                 logger.warning("Unknown message type: %s", msg_type)
+
     except WebSocketDisconnect:
         manager.disconnect(websocket)
 
