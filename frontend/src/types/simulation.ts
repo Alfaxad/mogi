@@ -1,0 +1,105 @@
+// TypeScript interfaces matching backend data models
+
+export interface TileData {
+  x: number;
+  y: number;
+  type: "grass" | "road" | "water" | "building" | "floor";
+  zone_id: string | null;
+  building_type: string | null;
+  object_id: string | null;
+}
+
+export interface ZoneData {
+  id: string;
+  name: string;
+  description: string;
+  tiles: [number, number][];
+  objects: string[];
+}
+
+export interface InteractiveObjectData {
+  id: string;
+  name: string;
+  description: string;
+  x: number;
+  y: number;
+  zone_id: string;
+  actions: string[];
+}
+
+export interface AgentAppearance {
+  skin_color: string;
+  hair_color: string;
+  hair_style: string;
+  shirt_color: string;
+  pants_color: string;
+  accessory: string | null;
+}
+
+export interface AgentState {
+  id: string;
+  name: string;
+  role: string;
+  appearance: AgentAppearance;
+  location: [number, number];
+  action: string;
+  action_description: string;
+  emotion: string;
+  chatting_with: string | null;
+  is_player_controlled: boolean;
+}
+
+export interface WorldState {
+  id: string;
+  name: string;
+  grid_width: number;
+  grid_height: number;
+  tiles: TileData[][];
+  zones: ZoneData[];
+  objects: InteractiveObjectData[];
+  time: string;
+  day: number;
+  weather: string;
+}
+
+export interface SimulationState {
+  type: "world_state";
+  world: WorldState;
+  agents: Record<string, AgentState>;
+  tick: number;
+}
+
+export interface TickUpdate {
+  type: "tick_update";
+  tick: number;
+  time: string;
+  day: number;
+  agents: Record<string, AgentState>;
+  events: SimulationEvent[];
+}
+
+export interface SimulationEvent {
+  type: "agent_action" | "agent_speech" | "chat_response";
+  agent_id: string;
+  [key: string]: unknown;
+}
+
+export interface ScenarioSummary {
+  id: string;
+  name: string;
+  description: string;
+}
+
+export interface ScenarioTemplate extends ScenarioSummary {
+  environment: string;
+  default_agents: {
+    name: string;
+    role: string;
+    personality: {
+      traits: string[];
+      backstory: string;
+    };
+    starting_location: [number, number];
+  }[];
+  objectives: string[];
+}
