@@ -1,6 +1,6 @@
 """Runs the agent cognitive cycle using LLM calls.
 
-This module orchestrates: perceive -> plan -> execute -> converse
+This module orchestrates: perceive -> plan -> execute -> converse -> reflect
 for each agent on every simulation tick.
 """
 
@@ -68,10 +68,29 @@ async def run_cognitive_tick(
     if action_result and action_result.get("action") == "talk_to":
         target_name = action_result.get("target", "")
         if target_name in other_agents and not agent.scratch.chatting_with:
-            agent.start_conversation(other_agents[target_name])
-        convo = await _run_conversation_turn(agent, world, other_agents, llm)
-        if convo:
-            actions.append(convo)
+            partner = other_agents[target_name]
+            # Use conversation burst for a multi-turn exchange
+            speech_events = await _run_conversation_sequence(
+                agent, partner, world, llm, max_turns=4,
+            )
+            actions.extend(speech_events)
+        elif agent.scratch.chatting_with:
+            # Continue existing conversation with a single turn
+            convo = await _run_conversation_turn(agent, world, other_agents, llm)
+            if convo:
+                actions.append(convo)
+
+    # 6. REFLECT -- triggered by accumulated importance
+    if hasattr(agent.memory, 'importance_sum_recent'):
+        importance_sum = agent.memory.importance_sum_recent(20)
+        threshold = getattr(agent.scratch, 'importance_trigger_curr', 150)
+        if importance_sum >= threshold:
+            try:
+                reflections = await _run_reflection(agent, llm)
+                actions.extend(reflections)
+                agent.scratch.importance_trigger_curr = threshold + 150
+            except Exception as e:
+                logger.error(f"Reflection error for {agent.config.name}: {e}")
 
     return {
         "agent_name": agent.name,
@@ -311,3 +330,178 @@ async def _run_conversation_turn(
     except Exception as e:
         logger.error(f"Conversation error for {agent.name}: {e}")
         return None
+
+
+async def _run_reflection(agent: Agent, llm: LLMAdapter) -> list[dict]:
+    """Generate reflections from recent important memories."""
+    from mogi.agent.prompts import FOCAL_POINT_PROMPT, REFLECTION_PROMPT
+
+    recent = agent.memory.get_recent(20)
+    if len(recent) < 5:
+        return []  # Not enough memories to reflect on
+
+    memories_text = "\n".join(f"- {node.description}" for node in recent)
+
+    # Step 1: Identify focal points
+    focal_result = await llm.generate_json(
+        prompt=FOCAL_POINT_PROMPT.format(memories=memories_text),
+        temperature=0.5,
+    )
+    focal_points = focal_result.get("focal_points", [])[:3]
+
+    reflection_actions = []
+    for focal_point in focal_points:
+        # Step 2: Retrieve related memories
+        if hasattr(agent.memory, 'retrieve'):
+            related = await agent.memory.retrieve(focal_point, count=5)
+        else:
+            related = recent[:5]
+
+        related_text = "\n".join(f"- {node.description}" for node in related)
+
+        # Step 3: Generate reflection
+        reflection_result = await llm.generate_json(
+            prompt=REFLECTION_PROMPT.format(
+                name=agent.config.name,
+                focal_point=focal_point,
+                related_memories=related_text,
+            ),
+            temperature=0.6,
+        )
+
+        reflection_text = reflection_result.get("reflection", "")
+        importance = reflection_result.get("importance", 7)
+
+        if reflection_text:
+            agent.memory.add_thought(
+                description=reflection_text,
+                poignancy=importance,
+            )
+            reflection_actions.append({
+                "type": "agent_reflection",
+                "agent_id": agent.config.name,
+                "reflection": reflection_text,
+            })
+
+    return reflection_actions
+
+
+async def _run_conversation_sequence(
+    agent: Agent,
+    partner: Agent,
+    world: World,
+    llm: LLMAdapter,
+    max_turns: int = 4,
+) -> list[dict]:
+    """Run a multi-turn conversation burst between two agents."""
+    from mogi.agent.prompts import CONVERSATION_SUMMARY_PROMPT
+
+    # Mark both agents as chatting
+    agent.start_conversation(partner)
+
+    speech_events = []
+    speakers = [(agent, partner), (partner, agent)]
+
+    for turn in range(max_turns):
+        speaker, listener = speakers[turn % 2]
+
+        # Build conversation context
+        chat_history = speaker.scratch.chat_history[-6:]
+        history_text = (
+            "\n".join(f"{s}: {m}" for s, m in chat_history)
+            if chat_history
+            else "Conversation just started."
+        )
+
+        # Get relationship context
+        memories_about = speaker.memory.get_about_agent(listener.config.name)
+        about = (
+            "; ".join(m.description for m in memories_about[:3])
+            if memories_about
+            else "No prior interactions"
+        )
+
+        # Build system prompt for speaker
+        system = prompts.SYSTEM_AGENT.format(
+            name=speaker.config.name,
+            role=speaker.config.role,
+            traits=", ".join(speaker.config.personality.traits),
+            backstory=speaker.config.personality.backstory,
+            currently=speaker.config.personality.currently,
+        )
+
+        zone = world.get_zone_at(*speaker.scratch.curr_location)
+        context = f"They are at {zone.name if zone else 'an unknown location'}"
+
+        try:
+            result = await llm.generate_json(
+                prompt=prompts.CONVERSATION_PROMPT.format(
+                    name=speaker.config.name,
+                    other_name=listener.config.name,
+                    traits=", ".join(speaker.config.personality.traits),
+                    emotion=speaker.scratch.curr_emotion,
+                    relationship_context=about,
+                    context=context,
+                    dialogue_history=history_text,
+                ),
+                system=system,
+                temperature=0.8,
+            )
+        except Exception as e:
+            logger.error(f"Conversation error: {e}")
+            break
+
+        utterance = result.get("utterance", "...")
+        emotion = result.get("emotion", "neutral")
+        wants_continue = result.get("wants_to_continue", True)
+
+        # Update both agents' chat histories
+        speaker.scratch.chat_history.append((speaker.config.name, utterance))
+        listener.scratch.chat_history.append((speaker.config.name, utterance))
+
+        speech_events.append({
+            "type": "agent_speech",
+            "agent_id": speaker.config.name,
+            "text": utterance,
+            "target": listener.config.name,
+            "emotion": emotion,
+        })
+
+        if not wants_continue:
+            break
+
+    # Store conversation summary in memory
+    if speech_events:
+        dialogue_text = "\n".join(
+            f"{e['agent_id']}: {e['text']}" for e in speech_events
+        )
+        try:
+            summary = await llm.generate_json(
+                prompt=CONVERSATION_SUMMARY_PROMPT.format(
+                    agent_name=agent.config.name,
+                    partner_name=partner.config.name,
+                    dialogue=dialogue_text,
+                ),
+                temperature=0.3,
+            )
+            gist = summary.get("gist", "Had a conversation")
+            importance = summary.get("importance", 5)
+
+            agent.memory.add_chat(
+                description=f"Talked with {partner.config.name}: {gist}",
+                other_agent=partner.config.name,
+                poignancy=importance,
+            )
+            partner.memory.add_chat(
+                description=f"Talked with {agent.config.name}: {gist}",
+                other_agent=agent.config.name,
+                poignancy=importance,
+            )
+        except Exception:
+            pass
+
+    # End conversation for both agents
+    agent.end_conversation()
+    partner.end_conversation()
+
+    return speech_events

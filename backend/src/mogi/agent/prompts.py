@@ -88,6 +88,42 @@ Event: {description}
 Respond with JSON only."""
 
 
+FOCAL_POINT_PROMPT = """Based on these recent memories, identify the 3 most important topics worth reflecting on.
+
+Recent memories:
+{memories}
+
+Respond with JSON:
+{{
+  "focal_points": ["topic1", "topic2", "topic3"]
+}}"""
+
+REFLECTION_PROMPT = """You are reflecting on your recent experiences as {name}.
+
+Focal point: {focal_point}
+
+Related memories:
+{related_memories}
+
+What insight or realization do you have about this? Be thoughtful and genuine to your personality.
+
+Respond with JSON:
+{{
+  "reflection": "your insight or realization",
+  "importance": 8
+}}"""
+
+CONVERSATION_SUMMARY_PROMPT = """Summarize this conversation between {agent_name} and {partner_name}:
+
+{dialogue}
+
+Respond with JSON:
+{{
+  "gist": "one sentence summary of the conversation",
+  "importance": 5
+}}"""
+
+
 ADVISOR_INTEGRATION_PROMPT = """Your human advisor has sent you a suggestion:
 "{advisor_message}"
 

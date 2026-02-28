@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import uuid
 from datetime import datetime
 from enum import Enum
@@ -40,6 +41,8 @@ class MemoryStream:
         self.thoughts: list[MemoryNode] = []
         self.chats: list[MemoryNode] = []
         self._all_nodes: dict[str, MemoryNode] = {}
+        self.embedding_service = None  # Set externally for embedding-based retrieval
+        self._embeddings: dict[str, list[float]] = {}  # node_id -> embedding vector
 
     def add_event(
         self,
@@ -133,6 +136,67 @@ class MemoryStream:
         """Sum of poignancy scores for recent memories (triggers reflection)."""
         recent = self.get_recent(count)
         return sum(m.poignancy for m in recent)
+
+    def set_embedding_service(self, service):
+        """Set the embedding service for semantic retrieval."""
+        self.embedding_service = service
+
+    async def embed_memory(self, node_id: str, text: str):
+        """Generate and store embedding for a memory node."""
+        if self.embedding_service:
+            try:
+                embeddings = await self.embedding_service.embed([text])
+                if embeddings:
+                    self._embeddings[node_id] = embeddings[0]
+            except Exception:
+                pass  # Graceful degradation
+
+    def _cosine_similarity(self, a: list[float], b: list[float]) -> float:
+        """Compute cosine similarity between two vectors."""
+        if not a or not b or len(a) != len(b):
+            return 0.0
+        dot = sum(x * y for x, y in zip(a, b))
+        norm_a = math.sqrt(sum(x * x for x in a))
+        norm_b = math.sqrt(sum(x * x for x in b))
+        if norm_a == 0 or norm_b == 0:
+            return 0.0
+        return dot / (norm_a * norm_b)
+
+    async def retrieve(self, query: str, count: int = 5) -> list[MemoryNode]:
+        """Retrieve most relevant memories using recency x relevance x poignancy."""
+        all_nodes = list(self._all_nodes.values())
+        if not all_nodes:
+            return []
+
+        # If no embedding service, fall back to recency-based
+        if not self.embedding_service or not self._embeddings:
+            return self.get_recent(count)
+
+        try:
+            query_embedding = (await self.embedding_service.embed([query]))[0]
+        except Exception:
+            return self.get_recent(count)
+
+        now = datetime.now()
+        scored = []
+
+        for node in all_nodes:
+            # Recency: exponential decay (half-life of ~1 hour in game time)
+            age_seconds = max((now - node.created_at).total_seconds(), 1)
+            recency = math.exp(-0.0001 * age_seconds)
+
+            # Relevance: cosine similarity
+            node_emb = self._embeddings.get(node.id, [])
+            relevance = self._cosine_similarity(query_embedding, node_emb) if node_emb else 0.5
+
+            # Poignancy: normalized 0-1
+            poignancy = node.poignancy / 10.0
+
+            score = recency * relevance * poignancy
+            scored.append((score, node))
+
+        scored.sort(key=lambda x: x[0], reverse=True)
+        return [node for _, node in scored[:count]]
 
     def to_context_string(self, count: int = 10) -> str:
         """Format recent memories as context for LLM prompts."""
