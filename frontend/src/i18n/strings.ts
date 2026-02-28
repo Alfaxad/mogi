@@ -7,7 +7,7 @@ const strings: Record<Locale, Record<string, string>> = {
     // App
     "app.title": "Mogi",
     "app.subtitle": "AI Social Simulation",
-    "app.tagline": "Watch AI agents live, think, and interact in real-time",
+    "app.tagline": "Real-time interactive collaboration between humans & AI agents",
 
     // Setup — Mode
     "setup.chooseMode": "Choose Game Mode",
@@ -79,7 +79,7 @@ const strings: Record<Locale, Record<string, string>> = {
     // App
     "app.title": "Mogi",
     "app.subtitle": "AI \u793E\u4F1A\u30B7\u30DF\u30E5\u30EC\u30FC\u30B7\u30E7\u30F3",
-    "app.tagline": "AI\u30A8\u30FC\u30B8\u30A7\u30F3\u30C8\u304C\u30EA\u30A2\u30EB\u30BF\u30A4\u30E0\u3067\u751F\u6D3B\u3001\u601D\u8003\u3001\u4EA4\u6D41\u3059\u308B\u69D8\u5B50\u3092\u89B3\u5BDF",
+    "app.tagline": "\u4EBA\u9593\u3068AI\u30A8\u30FC\u30B8\u30A7\u30F3\u30C8\u306E\u30EA\u30A2\u30EB\u30BF\u30A4\u30E0\u30A4\u30F3\u30BF\u30E9\u30AF\u30C6\u30A3\u30D6\u30B3\u30E9\u30DC\u30EC\u30FC\u30B7\u30E7\u30F3",
 
     // Setup — Mode
     "setup.chooseMode": "\u30B2\u30FC\u30E0\u30E2\u30FC\u30C9\u3092\u9078\u629E",

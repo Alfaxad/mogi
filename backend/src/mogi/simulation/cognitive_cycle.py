@@ -9,7 +9,7 @@ from __future__ import annotations
 import logging
 from typing import TYPE_CHECKING
 
-from mogi.agent import prompts
+from mogi.i18n.prompts import get_prompt
 from mogi.llm.base import LLMAdapter
 from mogi.world.pathfinding import find_path
 
@@ -25,6 +25,7 @@ async def run_cognitive_tick(
     world: World,
     other_agents: dict[str, Agent],
     llm: LLMAdapter,
+    locale: str = "en",
 ) -> dict:
     """Run one cognitive tick for an agent.
 
@@ -39,16 +40,16 @@ async def run_cognitive_tick(
     advisor_response = None
     advisor_ctx = ""
     if agent.scratch.advisor_message_pending:
-        advisor_response = await _handle_advisor_message(agent, llm)
+        advisor_response = await _handle_advisor_message(agent, llm, locale)
         advisor_ctx = agent.get_advisor_context(clear=False)
         agent.scratch.advisor_message_pending = False
 
     # 3. PLAN -- Decide what to do
     if agent.needs_daily_plan:
-        await _generate_daily_plan(agent, world, llm)
+        await _generate_daily_plan(agent, world, llm, locale)
         agent.needs_daily_plan = False
 
-    action_result = await _decide_action(agent, world, perceived, llm, advisor_ctx=advisor_ctx)
+    action_result = await _decide_action(agent, world, perceived, llm, advisor_ctx=advisor_ctx, locale=locale)
 
     # 4. EXECUTE -- Carry out the decided action
     if action_result:
@@ -71,12 +72,12 @@ async def run_cognitive_tick(
             partner = other_agents[target_name]
             # Use conversation burst for a multi-turn exchange
             speech_events = await _run_conversation_sequence(
-                agent, partner, world, llm, max_turns=4,
+                agent, partner, world, llm, max_turns=4, locale=locale,
             )
             actions.extend(speech_events)
         elif agent.scratch.chatting_with:
             # Continue existing conversation with a single turn
-            convo = await _run_conversation_turn(agent, world, other_agents, llm)
+            convo = await _run_conversation_turn(agent, world, other_agents, llm, locale=locale)
             if convo:
                 actions.append(convo)
 
@@ -86,7 +87,7 @@ async def run_cognitive_tick(
         threshold = getattr(agent.scratch, 'importance_trigger_curr', 150)
         if importance_sum >= threshold:
             try:
-                reflections = await _run_reflection(agent, llm)
+                reflections = await _run_reflection(agent, llm, locale)
                 actions.extend(reflections)
                 agent.scratch.importance_trigger_curr = threshold + 150
             except Exception as e:
@@ -99,16 +100,21 @@ async def run_cognitive_tick(
     }
 
 
-async def _generate_daily_plan(agent: Agent, world: World, llm: LLMAdapter):
-    """Generate the agent's daily plan via LLM."""
-    system = prompts.SYSTEM_AGENT.format(
+def _system_prompt(agent: Agent, locale: str = "en") -> str:
+    """Build the system prompt for an agent."""
+    return get_prompt("system_agent", locale).format(
         name=agent.name,
         role=agent.config.role,
         traits=", ".join(agent.config.personality.traits),
         backstory=agent.config.personality.backstory,
         currently=agent.config.personality.currently,
     )
-    prompt = prompts.DAILY_PLAN_PROMPT.format(
+
+
+async def _generate_daily_plan(agent: Agent, world: World, llm: LLMAdapter, locale: str = "en"):
+    """Generate the agent's daily plan via LLM."""
+    system = _system_prompt(agent, locale)
+    prompt = get_prompt("daily_plan", locale).format(
         name=agent.name,
         lifestyle=agent.config.lifestyle or "typical daily routine",
         currently=agent.config.personality.currently,
@@ -139,15 +145,10 @@ async def _decide_action(
     perceived: list[dict],
     llm: LLMAdapter,
     advisor_ctx: str = "",
+    locale: str = "en",
 ) -> dict | None:
     """Use LLM to decide the agent's next action."""
-    system = prompts.SYSTEM_AGENT.format(
-        name=agent.name,
-        role=agent.config.role,
-        traits=", ".join(agent.config.personality.traits),
-        backstory=agent.config.personality.backstory,
-        currently=agent.config.personality.currently,
-    )
+    system = _system_prompt(agent, locale)
 
     nearby_agents_str = ", ".join(
         f"{p['name']} ({p['action']})" for p in perceived if p["type"] == "agent"
@@ -168,7 +169,7 @@ async def _decide_action(
     zone = world.get_zone_at(*agent.scratch.curr_location)
     location_name = zone.name if zone else "unknown area"
 
-    prompt = prompts.DECIDE_ACTION_PROMPT.format(
+    prompt = get_prompt("decide_action", locale).format(
         name=agent.name,
         time=world.time_string(),
         location=location_name,
@@ -219,21 +220,15 @@ def _execute_action(agent: Agent, world: World, action: dict) -> dict:
     }
 
 
-async def _handle_advisor_message(agent: Agent, llm: LLMAdapter) -> dict | None:
+async def _handle_advisor_message(agent: Agent, llm: LLMAdapter, locale: str = "en") -> dict | None:
     """Process a human advisor's message."""
     if not agent.scratch.advisor_messages:
         return None
 
-    system = prompts.SYSTEM_AGENT.format(
-        name=agent.name,
-        role=agent.config.role,
-        traits=", ".join(agent.config.personality.traits),
-        backstory=agent.config.personality.backstory,
-        currently=agent.config.personality.currently,
-    )
+    system = _system_prompt(agent, locale)
 
     latest_message = agent.scratch.advisor_messages[-1]
-    prompt = prompts.ADVISOR_INTEGRATION_PROMPT.format(
+    prompt = get_prompt("advisor_integration", locale).format(
         advisor_message=latest_message,
         current_action=agent.scratch.curr_action_description or "nothing in particular",
         current_goal=agent.scratch.daily_plan[0] if agent.scratch.daily_plan else "no specific goal",
@@ -262,6 +257,7 @@ async def _run_conversation_turn(
     world: World,
     other_agents: dict[str, Agent],
     llm: LLMAdapter,
+    locale: str = "en",
 ) -> dict | None:
     """Generate one turn of conversation between two agents."""
     partner_name = agent.scratch.chatting_with
@@ -269,13 +265,7 @@ async def _run_conversation_turn(
         return None
 
     partner = other_agents[partner_name]
-    system = prompts.SYSTEM_AGENT.format(
-        name=agent.name,
-        role=agent.config.role,
-        traits=", ".join(agent.config.personality.traits),
-        backstory=agent.config.personality.backstory,
-        currently=agent.config.personality.currently,
-    )
+    system = _system_prompt(agent, locale)
 
     # Get relationship context from memory
     memories_about = agent.memory.get_about_agent(partner_name)
@@ -292,7 +282,7 @@ async def _run_conversation_turn(
     zone = world.get_zone_at(*agent.scratch.curr_location)
     context = f"They are at {zone.name if zone else 'an unknown location'}"
 
-    prompt = prompts.CONVERSATION_PROMPT.format(
+    prompt = get_prompt("conversation", locale).format(
         name=agent.name,
         other_name=partner_name,
         traits=", ".join(agent.config.personality.traits),
@@ -332,10 +322,8 @@ async def _run_conversation_turn(
         return None
 
 
-async def _run_reflection(agent: Agent, llm: LLMAdapter) -> list[dict]:
+async def _run_reflection(agent: Agent, llm: LLMAdapter, locale: str = "en") -> list[dict]:
     """Generate reflections from recent important memories."""
-    from mogi.agent.prompts import FOCAL_POINT_PROMPT, REFLECTION_PROMPT
-
     recent = agent.memory.get_recent(20)
     if len(recent) < 5:
         return []  # Not enough memories to reflect on
@@ -344,7 +332,7 @@ async def _run_reflection(agent: Agent, llm: LLMAdapter) -> list[dict]:
 
     # Step 1: Identify focal points
     focal_result = await llm.generate_json(
-        prompt=FOCAL_POINT_PROMPT.format(memories=memories_text),
+        prompt=get_prompt("focal_point", locale).format(memories=memories_text),
         temperature=0.5,
     )
     focal_points = focal_result.get("focal_points", [])[:3]
@@ -361,7 +349,7 @@ async def _run_reflection(agent: Agent, llm: LLMAdapter) -> list[dict]:
 
         # Step 3: Generate reflection
         reflection_result = await llm.generate_json(
-            prompt=REFLECTION_PROMPT.format(
+            prompt=get_prompt("reflection", locale).format(
                 name=agent.config.name,
                 focal_point=focal_point,
                 related_memories=related_text,
@@ -392,10 +380,9 @@ async def _run_conversation_sequence(
     world: World,
     llm: LLMAdapter,
     max_turns: int = 4,
+    locale: str = "en",
 ) -> list[dict]:
     """Run a multi-turn conversation burst between two agents."""
-    from mogi.agent.prompts import CONVERSATION_SUMMARY_PROMPT
-
     # Mark both agents as chatting
     agent.start_conversation(partner)
 
@@ -422,20 +409,14 @@ async def _run_conversation_sequence(
         )
 
         # Build system prompt for speaker
-        system = prompts.SYSTEM_AGENT.format(
-            name=speaker.config.name,
-            role=speaker.config.role,
-            traits=", ".join(speaker.config.personality.traits),
-            backstory=speaker.config.personality.backstory,
-            currently=speaker.config.personality.currently,
-        )
+        system = _system_prompt(speaker, locale)
 
         zone = world.get_zone_at(*speaker.scratch.curr_location)
         context = f"They are at {zone.name if zone else 'an unknown location'}"
 
         try:
             result = await llm.generate_json(
-                prompt=prompts.CONVERSATION_PROMPT.format(
+                prompt=get_prompt("conversation", locale).format(
                     name=speaker.config.name,
                     other_name=listener.config.name,
                     traits=", ".join(speaker.config.personality.traits),
@@ -477,7 +458,7 @@ async def _run_conversation_sequence(
         )
         try:
             summary = await llm.generate_json(
-                prompt=CONVERSATION_SUMMARY_PROMPT.format(
+                prompt=get_prompt("conversation_summary", locale).format(
                     agent_name=agent.config.name,
                     partner_name=partner.config.name,
                     dialogue=dialogue_text,

@@ -62,10 +62,16 @@ async def create_room(req: CreateRoomRequest):
 
     llm = create_adapter(config.llm.provider, api_key, config.llm.agent_model)
 
-    game_master = GameMaster(llm=llm)
+    # Two-LLM strategy: large model for orchestration, small for agents
+    llm_large = None
+    if config.llm.gamemaster_model and config.llm.gamemaster_model != config.llm.agent_model:
+        llm_large = create_adapter(config.llm.provider, api_key, config.llm.gamemaster_model)
+
+    game_master = GameMaster(llm=llm, llm_large=llm_large)
     engine = game_master.setup_from_template(
         scenario_id=req.scenario_id,
         player_agent_name=req.player_agent_name if req.mode != "clubhouse" else None,
+        locale=req.locale,
     )
 
     voice_enabled = req.mode in ("clubhouse", "coop")
@@ -74,6 +80,7 @@ async def create_room(req: CreateRoomRequest):
         mode=req.mode,
         locale=req.locale,
         voice_enabled=voice_enabled,
+        game_master=game_master,
     )
 
     return {

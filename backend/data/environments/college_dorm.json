@@ -1,0 +1,278 @@
+{
+  "id": "college_dorm",
+  "name": "College Dorm",
+  "grid_width": 30,
+  "grid_height": 30,
+  "time_hour": 6,
+  "time_minute": 0,
+  "day": 1,
+  "weather": "clear",
+
+  "water": [
+    {"x": 12, "y": 27, "w": 6, "h": 3}
+  ],
+
+  "roads": [
+    {"x": 6, "y": 0, "w": 2, "h": 14},
+    {"x": 14, "y": 0, "w": 2, "h": 14},
+    {"x": 0, "y": 6, "w": 30, "h": 2},
+    {"x": 0, "y": 11, "w": 30, "h": 2},
+    {"x": 6, "y": 14, "w": 4, "h": 2},
+    {"x": 20, "y": 14, "w": 4, "h": 2},
+    {"x": 6, "y": 20, "w": 2, "h": 7},
+    {"x": 22, "y": 14, "w": 2, "h": 5},
+    {"x": 0, "y": 24, "w": 30, "h": 2},
+    {"x": 14, "y": 20, "w": 2, "h": 4}
+  ],
+
+  "zones": [
+    {
+      "id": "dorm_rooms",
+      "name": "Dorm Rooms",
+      "description": "The student living area with bunk beds, desks, and personal belongings scattered around.",
+      "tile_rect": {"x": 1, "y": 1, "w": 5, "h": 5},
+      "tile_type": "floor"
+    },
+    {
+      "id": "common_room",
+      "name": "Common Room",
+      "description": "A shared lounge with a large TV, comfortable couches, and a foosball table.",
+      "tile_rect": {"x": 17, "y": 1, "w": 6, "h": 5},
+      "tile_type": "floor"
+    },
+    {
+      "id": "study_lounge",
+      "name": "Study Lounge",
+      "description": "A quiet study space with large tables, desk lamps, and power outlets for laptops.",
+      "tile_rect": {"x": 7, "y": 7, "w": 6, "h": 4},
+      "tile_type": "floor"
+    },
+    {
+      "id": "cafeteria",
+      "name": "Cafeteria",
+      "description": "The dorm food hall with long tables, a serving counter, and the smell of fresh meals.",
+      "tile_rect": {"x": 17, "y": 7, "w": 6, "h": 4},
+      "tile_type": "floor"
+    },
+    {
+      "id": "courtyard",
+      "name": "Courtyard",
+      "description": "An open green space in the center of the dorm complex with benches and a few trees.",
+      "tile_rect": {"x": 10, "y": 14, "w": 10, "h": 6},
+      "tile_type": "grass"
+    },
+    {
+      "id": "gym",
+      "name": "Gym",
+      "description": "A compact exercise area with weights, treadmills, and workout mats.",
+      "tile_rect": {"x": 1, "y": 19, "w": 5, "h": 5},
+      "tile_type": "floor"
+    },
+    {
+      "id": "laundry",
+      "name": "Laundry Room",
+      "description": "A room lined with washing machines and dryers, with a folding table in the center.",
+      "tile_rect": {"x": 24, "y": 19, "w": 5, "h": 4},
+      "tile_type": "floor"
+    },
+    {
+      "id": "ra_office",
+      "name": "RA Office",
+      "description": "The resident advisor's office with a desk, filing cabinet, and a bulletin board covered in flyers.",
+      "tile_rect": {"x": 25, "y": 1, "w": 4, "h": 4},
+      "tile_type": "floor"
+    }
+  ],
+
+  "objects": [
+    {
+      "id": "bunk_bed_1",
+      "name": "Bunk Bed",
+      "description": "A sturdy bunk bed with a ladder on the side. The top bunk has a guardrail.",
+      "x": 2,
+      "y": 2,
+      "zone_id": "dorm_rooms",
+      "actions": ["sleep", "rest", "nap", "make_bed"]
+    },
+    {
+      "id": "bunk_bed_2",
+      "name": "Bunk Bed",
+      "description": "Another bunk bed across the room with rumpled sheets and a few posters on the wall above it.",
+      "x": 4,
+      "y": 2,
+      "zone_id": "dorm_rooms",
+      "actions": ["sleep", "rest", "nap", "make_bed"]
+    },
+    {
+      "id": "study_desk_dorm",
+      "name": "Study Desk",
+      "description": "A small wooden desk cluttered with textbooks, a laptop, and sticky notes.",
+      "x": 3,
+      "y": 4,
+      "zone_id": "dorm_rooms",
+      "actions": ["study", "do_homework", "use_laptop", "organize"]
+    },
+    {
+      "id": "tv_common",
+      "name": "Flat Screen TV",
+      "description": "A large flat screen TV mounted on the wall, currently showing a sports channel.",
+      "x": 19,
+      "y": 1,
+      "zone_id": "common_room",
+      "actions": ["watch_tv", "change_channel", "play_video_game"]
+    },
+    {
+      "id": "couch_1",
+      "name": "Couch",
+      "description": "A well-worn but comfortable couch facing the TV.",
+      "x": 19,
+      "y": 3,
+      "zone_id": "common_room",
+      "actions": ["sit", "relax", "chat", "watch_tv", "nap"]
+    },
+    {
+      "id": "foosball_table",
+      "name": "Foosball Table",
+      "description": "A foosball table in the corner, always ready for a quick match.",
+      "x": 22,
+      "y": 4,
+      "zone_id": "common_room",
+      "actions": ["play_foosball", "challenge_someone", "watch_game"]
+    },
+    {
+      "id": "study_table_1",
+      "name": "Study Table",
+      "description": "A long wooden table with built-in power outlets and desk lamps.",
+      "x": 8,
+      "y": 8,
+      "zone_id": "study_lounge",
+      "actions": ["study", "do_homework", "read", "use_laptop", "collaborate"]
+    },
+    {
+      "id": "study_table_2",
+      "name": "Study Table",
+      "description": "A quieter table in the back corner, popular during exam season.",
+      "x": 11,
+      "y": 9,
+      "zone_id": "study_lounge",
+      "actions": ["study", "do_homework", "read", "use_laptop", "think"]
+    },
+    {
+      "id": "vending_machine",
+      "name": "Vending Machine",
+      "description": "A vending machine stocked with snacks, energy drinks, and bottled water.",
+      "x": 12,
+      "y": 10,
+      "zone_id": "study_lounge",
+      "actions": ["buy_snack", "buy_drink", "browse_options"]
+    },
+    {
+      "id": "cafeteria_counter",
+      "name": "Serving Counter",
+      "description": "The main serving counter where meals are dished out by cafeteria staff.",
+      "x": 18,
+      "y": 7,
+      "zone_id": "cafeteria",
+      "actions": ["order_meal", "grab_tray", "chat_with_staff"]
+    },
+    {
+      "id": "cafeteria_table_1",
+      "name": "Cafeteria Table",
+      "description": "A long communal table with attached benches.",
+      "x": 20,
+      "y": 9,
+      "zone_id": "cafeteria",
+      "actions": ["sit", "eat", "chat", "people_watch"]
+    },
+    {
+      "id": "cafeteria_table_2",
+      "name": "Cafeteria Table",
+      "description": "A smaller table near the window, usually quieter.",
+      "x": 22,
+      "y": 10,
+      "zone_id": "cafeteria",
+      "actions": ["sit", "eat", "chat", "study_while_eating"]
+    },
+    {
+      "id": "courtyard_bench",
+      "name": "Courtyard Bench",
+      "description": "A stone bench under a young maple tree in the courtyard.",
+      "x": 14,
+      "y": 16,
+      "zone_id": "courtyard",
+      "actions": ["sit", "relax", "chat", "enjoy_outdoors", "read"]
+    },
+    {
+      "id": "courtyard_picnic_table",
+      "name": "Picnic Table",
+      "description": "A wooden picnic table where students gather to eat and hang out.",
+      "x": 12,
+      "y": 18,
+      "zone_id": "courtyard",
+      "actions": ["sit", "eat", "chat", "play_cards", "study_outside"]
+    },
+    {
+      "id": "treadmill",
+      "name": "Treadmill",
+      "description": "A treadmill with a digital display showing speed, distance, and calories.",
+      "x": 2,
+      "y": 20,
+      "zone_id": "gym",
+      "actions": ["run", "jog", "walk", "exercise"]
+    },
+    {
+      "id": "weight_rack",
+      "name": "Weight Rack",
+      "description": "A rack of dumbbells ranging from 5 to 50 pounds.",
+      "x": 4,
+      "y": 22,
+      "zone_id": "gym",
+      "actions": ["lift_weights", "exercise", "work_out"]
+    },
+    {
+      "id": "washing_machine_1",
+      "name": "Washing Machine",
+      "description": "An industrial washing machine with a coin slot and cycle selector.",
+      "x": 25,
+      "y": 20,
+      "zone_id": "laundry",
+      "actions": ["do_laundry", "load_clothes", "check_cycle"]
+    },
+    {
+      "id": "dryer_1",
+      "name": "Dryer",
+      "description": "A large dryer next to the washing machines with a lint trap reminder sign.",
+      "x": 27,
+      "y": 20,
+      "zone_id": "laundry",
+      "actions": ["dry_clothes", "unload_clothes", "fold_laundry"]
+    },
+    {
+      "id": "folding_table",
+      "name": "Folding Table",
+      "description": "A wide table for sorting and folding clean laundry.",
+      "x": 26,
+      "y": 22,
+      "zone_id": "laundry",
+      "actions": ["fold_laundry", "sort_clothes", "chat"]
+    },
+    {
+      "id": "ra_desk",
+      "name": "RA Desk",
+      "description": "The resident advisor's desk with a name plate, a stack of forms, and a jar of candy.",
+      "x": 27,
+      "y": 2,
+      "zone_id": "ra_office",
+      "actions": ["talk_to_ra", "file_complaint", "ask_question", "grab_candy"]
+    },
+    {
+      "id": "bulletin_board",
+      "name": "Bulletin Board",
+      "description": "A cork bulletin board covered with event flyers, lost-and-found notices, and dorm rules.",
+      "x": 26,
+      "y": 4,
+      "zone_id": "ra_office",
+      "actions": ["read_notices", "post_flyer", "check_events"]
+    }
+  ]
+}

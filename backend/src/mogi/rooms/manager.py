@@ -25,6 +25,7 @@ class Room:
     mode: str  # "single", "clubhouse", "coop"
     locale: str = "en"
     voice_enabled: bool = False
+    game_master: object | None = None  # GameMaster instance for event injection
     created_at: float = field(default_factory=time.time)
     connections: list[WebSocket] = field(default_factory=list)
     player_assignments: dict[str, str] = field(default_factory=dict)  # ws_id -> agent_name
@@ -66,6 +67,7 @@ class RoomManager:
         mode: str = "single",
         locale: str = "en",
         voice_enabled: bool = False,
+        game_master: object | None = None,
     ) -> Room:
         """Create a new room with a simulation engine."""
         code = self._generate_code()
@@ -75,6 +77,7 @@ class RoomManager:
             mode=mode,
             locale=locale,
             voice_enabled=voice_enabled or mode == "clubhouse",
+            game_master=game_master,
         )
         self.rooms[code] = room
         logger.info("Room %s created (mode=%s, locale=%s)", code, mode, locale)

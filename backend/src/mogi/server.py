@@ -83,6 +83,8 @@ async def websocket_simulation(websocket: WebSocket, room_code: str) -> None:
 
             elif msg_type == "start_simulation":
                 room.engine.set_broadcast_callback(room.broadcast)
+                if room.game_master:
+                    room.engine.set_game_master(room.game_master)
                 await room.engine.start()
 
             elif msg_type == "stop_simulation":

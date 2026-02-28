@@ -55,8 +55,6 @@ export default function ScenarioSetup({ onStart }: ScenarioSetupProps) {
     try {
       const agentName =
         gameMode === "clubhouse" ? null : selectedAgent || null;
-
-      // Uses context.createRoom which also sets the WS room code
       const roomInfo = await createRoom(gameMode, selectedScenario.id, agentName, locale);
       onStart(roomInfo, agentName, locale);
     } catch (e: unknown) {
@@ -72,7 +70,6 @@ export default function ScenarioSetup({ onStart }: ScenarioSetupProps) {
     setError("");
 
     try {
-      // Uses context.joinRoom which also sets the WS room code
       const roomInfo = await joinRoom(joinCode.toUpperCase());
       onStart(roomInfo, null, locale);
     } catch (e: unknown) {
@@ -85,25 +82,28 @@ export default function ScenarioSetup({ onStart }: ScenarioSetupProps) {
   return (
     <div className="min-h-screen hero-gradient flex items-center justify-center p-8">
       <div className="max-w-2xl w-full animate-fadeIn">
-        {/* Header */}
-        <div className="text-center mb-10">
-          <h1 className="text-5xl font-bold text-blue-gradient mb-2 tracking-tight">
+        {/* Header — isometric-city style: large serif, light weight, wide tracking */}
+        <div className="text-center mb-12">
+          <h1
+            className="text-7xl sm:text-8xl font-light tracking-wider text-white/90 mb-3"
+            style={{ fontFamily: "var(--font-display), Georgia, serif" }}
+          >
             {t("app.title")}
           </h1>
-          <p className="text-muted-foreground text-sm">
+          <p className="text-white/50 text-sm font-light tracking-wide">
             {t("app.tagline")}
           </p>
 
-          {/* Language toggle */}
-          <div className="flex items-center justify-center gap-2 mt-4">
+          {/* Language toggle — sharp corners */}
+          <div className="flex items-center justify-center gap-2 mt-6">
             {(["en", "ja"] as Locale[]).map((loc) => (
               <button
                 key={loc}
                 onClick={() => setLocale(loc)}
-                className={`px-3 py-1 text-xs rounded-md transition ${
+                className={`px-4 py-1.5 text-xs tracking-wide transition-all duration-300 ${
                   locale === loc
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-secondary text-muted-foreground hover:text-foreground"
+                    ? "bg-white/15 text-white/90 border border-white/25"
+                    : "bg-transparent text-white/40 border border-white/10 hover:bg-white/5 hover:text-white/60"
                 }`}
               >
                 {t(`lang.${loc}`)}
@@ -113,31 +113,36 @@ export default function ScenarioSetup({ onStart }: ScenarioSetupProps) {
         </div>
 
         {error && (
-          <div className="bg-destructive/10 border border-destructive/30 text-destructive rounded-lg p-3 mb-6 text-sm animate-slideInUp">
+          <div className="bg-red-500/10 border border-red-500/20 text-red-300 p-3 mb-6 text-sm font-light animate-fadeIn">
             {error}
           </div>
         )}
 
         {/* Step: Mode Selection */}
         {step === "mode" && (
-          <div className="animate-slideInUp">
-            <h2 className="text-lg font-semibold text-foreground mb-4">
+          <div className="animate-fadeIn">
+            <h2
+              className="text-xl font-light tracking-wide text-white/80 mb-6"
+              style={{ fontFamily: "var(--font-display), Georgia, serif" }}
+            >
               {t("setup.chooseMode")}
             </h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-8">
               {(["single", "clubhouse", "coop"] as GameMode[]).map((mode) => (
                 <button
                   key={mode}
                   onClick={() => setGameMode(mode)}
-                  className={`mode-card text-left ${
-                    gameMode === mode ? "selected" : ""
+                  className={`text-left p-6 transition-all duration-300 ${
+                    gameMode === mode
+                      ? "bg-white/10 border border-white/25"
+                      : "bg-white/[0.03] border border-white/10 hover:bg-white/[0.07] hover:border-white/20"
                   }`}
                 >
-                  <div className="text-2xl mb-2">{MODE_ICONS[mode]}</div>
-                  <h3 className="text-foreground font-semibold text-sm">
+                  <div className="text-2xl mb-3">{MODE_ICONS[mode]}</div>
+                  <h3 className="text-white/90 font-medium text-sm tracking-wide">
                     {t(`mode.${mode}`)}
                   </h3>
-                  <p className="text-muted-foreground text-xs mt-1">
+                  <p className="text-white/40 text-xs mt-1 font-light leading-relaxed">
                     {t(`mode.${mode}.desc`)}
                   </p>
                 </button>
@@ -146,24 +151,24 @@ export default function ScenarioSetup({ onStart }: ScenarioSetupProps) {
 
             {/* Co-op: join room option */}
             {gameMode === "coop" && (
-              <div className="mb-6 p-4 rounded-xl border border-border bg-card">
-                <div className="flex items-center gap-3 mb-3">
+              <div className="mb-6 p-5 border border-white/10 bg-white/[0.03]">
+                <div className="flex items-center gap-3 mb-4">
                   <button
                     onClick={() => setIsJoining(false)}
-                    className={`text-xs px-3 py-1.5 rounded-md transition ${
+                    className={`text-xs px-4 py-1.5 tracking-wide transition-all duration-300 ${
                       !isJoining
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-secondary text-muted-foreground"
+                        ? "bg-white/15 text-white/90 border border-white/25"
+                        : "bg-transparent text-white/40 border border-white/10"
                     }`}
                   >
                     {t("setup.createRoom")}
                   </button>
                   <button
                     onClick={() => setIsJoining(true)}
-                    className={`text-xs px-3 py-1.5 rounded-md transition ${
+                    className={`text-xs px-4 py-1.5 tracking-wide transition-all duration-300 ${
                       isJoining
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-secondary text-muted-foreground"
+                        ? "bg-white/15 text-white/90 border border-white/25"
+                        : "bg-transparent text-white/40 border border-white/10"
                     }`}
                   >
                     {t("setup.joinRoom")}
@@ -180,12 +185,12 @@ export default function ScenarioSetup({ onStart }: ScenarioSetupProps) {
                       }
                       placeholder={t("setup.enterCode")}
                       maxLength={6}
-                      className="flex-1 text-foreground text-sm rounded-lg px-3 py-2 font-mono tracking-widest"
+                      className="flex-1 bg-white/5 text-white/90 text-sm px-4 py-2.5 border border-white/15 font-mono tracking-[0.3em] placeholder:text-white/25 focus:border-white/30 focus:bg-white/[0.07]"
                     />
                     <button
                       onClick={handleJoin}
                       disabled={joinCode.length < 6 || loading}
-                      className="bg-primary hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground text-primary-foreground text-sm px-4 py-2 rounded-lg transition btn-glow"
+                      className="bg-white/10 hover:bg-white/20 disabled:bg-white/5 disabled:text-white/20 text-white/90 text-sm px-5 py-2.5 border border-white/20 transition-all duration-300 tracking-wide font-light"
                     >
                       {loading ? t("setup.joining") : t("setup.join")}
                     </button>
@@ -197,7 +202,7 @@ export default function ScenarioSetup({ onStart }: ScenarioSetupProps) {
             {(!isJoining || gameMode !== "coop") && (
               <button
                 onClick={() => setStep("scenario")}
-                className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-3 rounded-xl transition btn-glow"
+                className="w-full bg-white/10 hover:bg-white/20 text-white/90 font-light py-4 text-lg tracking-wide border border-white/20 transition-all duration-300"
               >
                 {t("general.next")}
               </button>
@@ -207,22 +212,25 @@ export default function ScenarioSetup({ onStart }: ScenarioSetupProps) {
 
         {/* Step: Scenario Selection */}
         {step === "scenario" && (
-          <div className="animate-slideInUp">
-            <div className="flex items-center gap-3 mb-4">
+          <div className="animate-fadeIn">
+            <div className="flex items-center gap-4 mb-6">
               <button
                 onClick={() => setStep("mode")}
-                className="text-muted-foreground hover:text-foreground text-sm"
+                className="text-white/30 hover:text-white/60 text-sm font-light tracking-wide transition-all duration-300"
               >
                 &larr; {t("general.back")}
               </button>
-              <h2 className="text-lg font-semibold text-foreground">
+              <h2
+                className="text-xl font-light tracking-wide text-white/80"
+                style={{ fontFamily: "var(--font-display), Georgia, serif" }}
+              >
                 {t("setup.chooseScenario")}
               </h2>
             </div>
 
-            <div className="space-y-3 mb-6">
+            <div className="space-y-3 mb-8">
               {scenarios.length === 0 && (
-                <p className="text-muted-foreground text-sm text-center py-8">
+                <p className="text-white/30 text-sm text-center py-12 font-light">
                   {t("setup.noScenarios")}
                 </p>
               )}
@@ -239,23 +247,26 @@ export default function ScenarioSetup({ onStart }: ScenarioSetupProps) {
                       );
                     }
                   }}
-                  className={`w-full text-left p-4 rounded-xl border transition ${
+                  className={`w-full text-left p-5 border transition-all duration-300 ${
                     selectedScenario?.id === scenario.id
-                      ? "border-primary bg-primary/5"
-                      : "border-border bg-card hover:border-muted-foreground/30"
+                      ? "bg-white/10 border-white/25"
+                      : "bg-white/[0.03] border-white/10 hover:bg-white/[0.07] hover:border-white/20"
                   }`}
                 >
-                  <h3 className="text-foreground font-semibold">
+                  <h3
+                    className="text-white/90 font-medium tracking-wide"
+                    style={{ fontFamily: "var(--font-display), Georgia, serif" }}
+                  >
                     {scenario.name}
                   </h3>
-                  <p className="text-muted-foreground text-sm mt-1">
+                  <p className="text-white/40 text-sm mt-1.5 font-light leading-relaxed">
                     {scenario.description}
                   </p>
-                  <div className="flex gap-1 mt-2 flex-wrap">
+                  <div className="flex gap-1.5 mt-3 flex-wrap">
                     {scenario.default_agents.map((a) => (
                       <span
                         key={a.name}
-                        className="text-[10px] px-1.5 py-0.5 rounded bg-secondary text-muted-foreground"
+                        className="text-[10px] px-2 py-0.5 bg-white/5 text-white/50 border border-white/10 tracking-wide"
                       >
                         {a.name}
                       </span>
@@ -268,7 +279,7 @@ export default function ScenarioSetup({ onStart }: ScenarioSetupProps) {
             <button
               onClick={() => setStep("agent")}
               disabled={!selectedScenario}
-              className="w-full bg-primary hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground text-primary-foreground font-semibold py-3 rounded-xl transition btn-glow"
+              className="w-full bg-white/10 hover:bg-white/20 disabled:bg-white/[0.03] disabled:text-white/20 disabled:border-white/5 text-white/90 font-light py-4 text-lg tracking-wide border border-white/20 transition-all duration-300"
             >
               {t("general.next")}
             </button>
@@ -277,15 +288,18 @@ export default function ScenarioSetup({ onStart }: ScenarioSetupProps) {
 
         {/* Step: Agent Selection */}
         {step === "agent" && selectedScenario && (
-          <div className="animate-slideInUp">
-            <div className="flex items-center gap-3 mb-4">
+          <div className="animate-fadeIn">
+            <div className="flex items-center gap-4 mb-6">
               <button
                 onClick={() => setStep("scenario")}
-                className="text-muted-foreground hover:text-foreground text-sm"
+                className="text-white/30 hover:text-white/60 text-sm font-light tracking-wide transition-all duration-300"
               >
                 &larr; {t("general.back")}
               </button>
-              <h2 className="text-lg font-semibold text-foreground">
+              <h2
+                className="text-xl font-light tracking-wide text-white/80"
+                style={{ fontFamily: "var(--font-display), Georgia, serif" }}
+              >
                 {gameMode === "clubhouse"
                   ? t("setup.chooseScenario")
                   : t("setup.chooseAgent")}
@@ -293,28 +307,31 @@ export default function ScenarioSetup({ onStart }: ScenarioSetupProps) {
             </div>
 
             {gameMode !== "clubhouse" && (
-              <div className="grid grid-cols-2 gap-3 mb-6">
+              <div className="grid grid-cols-2 gap-3 mb-8">
                 {selectedScenario.default_agents.map((agent) => (
                   <button
                     key={agent.name}
                     onClick={() => setSelectedAgent(agent.name)}
-                    className={`text-left p-4 rounded-xl border transition ${
+                    className={`text-left p-5 border transition-all duration-300 ${
                       selectedAgent === agent.name
-                        ? "border-primary bg-primary/5"
-                        : "border-border bg-card hover:border-muted-foreground/30"
+                        ? "bg-white/10 border-white/25"
+                        : "bg-white/[0.03] border-white/10 hover:bg-white/[0.07] hover:border-white/20"
                     }`}
                   >
-                    <p className="text-foreground text-sm font-semibold">
+                    <p
+                      className="text-white/90 text-sm font-medium tracking-wide"
+                      style={{ fontFamily: "var(--font-display), Georgia, serif" }}
+                    >
                       {agent.name}
                     </p>
-                    <p className="text-muted-foreground text-xs mt-0.5">
+                    <p className="text-white/40 text-xs mt-0.5 font-light">
                       {agent.role}
                     </p>
-                    <div className="flex gap-1 mt-2 flex-wrap">
+                    <div className="flex gap-1.5 mt-3 flex-wrap">
                       {agent.personality.traits.slice(0, 3).map((trait) => (
                         <span
                           key={trait}
-                          className="text-[10px] px-1.5 py-0.5 rounded bg-secondary text-muted-foreground"
+                          className="text-[10px] px-2 py-0.5 bg-white/5 text-white/40 border border-white/10 tracking-wide"
                         >
                           {trait}
                         </span>
@@ -326,7 +343,7 @@ export default function ScenarioSetup({ onStart }: ScenarioSetupProps) {
             )}
 
             {gameMode === "coop" && (
-              <p className="text-xs text-muted-foreground mb-4">
+              <p className="text-xs text-white/30 mb-4 font-light tracking-wide">
                 A room code will be generated for others to join.
               </p>
             )}
@@ -337,7 +354,7 @@ export default function ScenarioSetup({ onStart }: ScenarioSetupProps) {
                 loading ||
                 (gameMode !== "clubhouse" && !selectedAgent)
               }
-              className="w-full bg-primary hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground text-primary-foreground font-semibold py-3 rounded-xl transition btn-glow"
+              className="w-full bg-white/10 hover:bg-white/20 disabled:bg-white/[0.03] disabled:text-white/20 disabled:border-white/5 text-white/90 font-light py-4 text-lg tracking-wide border border-white/20 transition-all duration-300"
             >
               {loading ? t("setup.creating") : t("setup.start")}
             </button>

@@ -1,0 +1,265 @@
+{
+  "id": "debate_club",
+  "name": "Debate Club",
+  "grid_width": 30,
+  "grid_height": 30,
+  "time_hour": 6,
+  "time_minute": 0,
+  "day": 1,
+  "weather": "clear",
+
+  "water": [
+    {"x": 13, "y": 25, "w": 4, "h": 3}
+  ],
+
+  "roads": [
+    {"x": 7, "y": 3, "w": 16, "h": 1},
+    {"x": 7, "y": 3, "w": 1, "h": 5},
+    {"x": 22, "y": 3, "w": 1, "h": 5},
+    {"x": 6, "y": 10, "w": 2, "h": 1},
+    {"x": 22, "y": 10, "w": 1, "h": 1},
+    {"x": 7, "y": 16, "w": 1, "h": 3},
+    {"x": 22, "y": 16, "w": 1, "h": 3},
+    {"x": 1, "y": 13, "w": 7, "h": 1},
+    {"x": 22, "y": 13, "w": 7, "h": 1},
+    {"x": 1, "y": 17, "w": 7, "h": 1},
+    {"x": 22, "y": 17, "w": 7, "h": 1},
+    {"x": 7, "y": 17, "w": 3, "h": 1},
+    {"x": 20, "y": 17, "w": 3, "h": 1},
+    {"x": 10, "y": 16, "w": 1, "h": 4},
+    {"x": 19, "y": 16, "w": 1, "h": 4}
+  ],
+
+  "zones": [
+    {
+      "id": "debate_hall",
+      "name": "Debate Hall",
+      "description": "The main debate stage featuring two podiums, audience seating, and a moderator's desk. The room buzzes with intellectual energy.",
+      "tile_rect": {"x": 8, "y": 8, "w": 14, "h": 8},
+      "tile_type": "floor"
+    },
+    {
+      "id": "prep_room_a",
+      "name": "Prep Room A",
+      "description": "A team preparation room on the northwest side with whiteboards and research materials for building arguments.",
+      "tile_rect": {"x": 1, "y": 1, "w": 6, "h": 5},
+      "tile_type": "floor"
+    },
+    {
+      "id": "prep_room_b",
+      "name": "Prep Room B",
+      "description": "A team preparation room on the northeast side with strategy boards and reference binders for constructing rebuttals.",
+      "tile_rect": {"x": 23, "y": 1, "w": 6, "h": 5},
+      "tile_type": "floor"
+    },
+    {
+      "id": "library_corner",
+      "name": "Library Corner",
+      "description": "A quiet alcove stocked with reference books, encyclopedias, and debate handbooks for last-minute research.",
+      "tile_rect": {"x": 1, "y": 8, "w": 5, "h": 5},
+      "tile_type": "floor"
+    },
+    {
+      "id": "refreshments",
+      "name": "Refreshments Area",
+      "description": "A cozy area in the southwest with a coffee station, snack table, and a few chairs for debaters to recharge between rounds.",
+      "tile_rect": {"x": 1, "y": 19, "w": 6, "h": 5},
+      "tile_type": "floor"
+    },
+    {
+      "id": "hallway_lounge",
+      "name": "Hallway Lounge",
+      "description": "A casual conversation area in the south hall with comfortable couches where debaters mingle, debrief, and socialize.",
+      "tile_rect": {"x": 10, "y": 20, "w": 10, "h": 4},
+      "tile_type": "floor"
+    },
+    {
+      "id": "judges_room",
+      "name": "Judges' Chamber",
+      "description": "A private deliberation room on the east side where judges discuss scores, review notes, and reach their verdicts.",
+      "tile_rect": {"x": 23, "y": 8, "w": 6, "h": 5},
+      "tile_type": "floor"
+    },
+    {
+      "id": "trophy_room",
+      "name": "Trophy Room",
+      "description": "A southeast showcase room displaying past awards, championship trophies, team photos, and a wall of fame honoring top debaters.",
+      "tile_rect": {"x": 23, "y": 19, "w": 6, "h": 5},
+      "tile_type": "floor"
+    }
+  ],
+
+  "objects": [
+    {
+      "id": "podium_left",
+      "name": "Left Podium",
+      "description": "A polished wooden podium on the left side of the stage, equipped with a microphone and a small reading light.",
+      "x": 11,
+      "y": 9,
+      "zone_id": "debate_hall",
+      "actions": ["deliver_argument", "present_rebuttal", "read_notes", "adjust_microphone"]
+    },
+    {
+      "id": "podium_right",
+      "name": "Right Podium",
+      "description": "A polished wooden podium on the right side of the stage, equipped with a microphone and a small reading light.",
+      "x": 18,
+      "y": 9,
+      "zone_id": "debate_hall",
+      "actions": ["deliver_argument", "present_rebuttal", "read_notes", "adjust_microphone"]
+    },
+    {
+      "id": "audience_seats_front",
+      "name": "Front Row Seats",
+      "description": "A row of cushioned chairs at the front of the audience section, offering the best view of the debaters.",
+      "x": 14,
+      "y": 12,
+      "zone_id": "debate_hall",
+      "actions": ["sit", "watch_debate", "take_notes", "applaud"]
+    },
+    {
+      "id": "audience_seats_back",
+      "name": "Back Row Seats",
+      "description": "Tiered seating at the back of the hall for larger audiences and latecomers.",
+      "x": 14,
+      "y": 14,
+      "zone_id": "debate_hall",
+      "actions": ["sit", "watch_debate", "whisper", "applaud"]
+    },
+    {
+      "id": "moderator_desk",
+      "name": "Moderator's Desk",
+      "description": "A desk at center stage where the moderator sits, complete with a timer, bell, and topic cards.",
+      "x": 15,
+      "y": 10,
+      "zone_id": "debate_hall",
+      "actions": ["announce_topic", "keep_time", "ring_bell", "introduce_speakers"]
+    },
+    {
+      "id": "timer_clock",
+      "name": "Debate Timer Clock",
+      "description": "A large digital timer clock mounted on the wall, visible to all participants for tracking speaking time.",
+      "x": 15,
+      "y": 8,
+      "zone_id": "debate_hall",
+      "actions": ["check_time", "start_timer", "reset_timer"]
+    },
+    {
+      "id": "prep_table_a",
+      "name": "Prep Table",
+      "description": "A large table covered with index cards, highlighters, and argument outlines for team strategy sessions.",
+      "x": 3,
+      "y": 3,
+      "zone_id": "prep_room_a",
+      "actions": ["organize_notes", "outline_arguments", "discuss_strategy", "review_evidence"]
+    },
+    {
+      "id": "whiteboard_a",
+      "name": "Whiteboard",
+      "description": "A wall-mounted whiteboard filled with argument flowcharts, key points, and counterargument notes.",
+      "x": 5,
+      "y": 1,
+      "zone_id": "prep_room_a",
+      "actions": ["draw_flowchart", "list_arguments", "erase", "brainstorm"]
+    },
+    {
+      "id": "prep_table_b",
+      "name": "Strategy Table",
+      "description": "A table with laptops, printed research, and color-coded argument cards for the opposing team.",
+      "x": 26,
+      "y": 3,
+      "zone_id": "prep_room_b",
+      "actions": ["organize_notes", "outline_arguments", "discuss_strategy", "review_evidence"]
+    },
+    {
+      "id": "whiteboard_b",
+      "name": "Strategy Board",
+      "description": "A large dry-erase board used for mapping out debate structure and anticipating opponent arguments.",
+      "x": 24,
+      "y": 1,
+      "zone_id": "prep_room_b",
+      "actions": ["draw_flowchart", "list_arguments", "erase", "brainstorm"]
+    },
+    {
+      "id": "research_bookshelf",
+      "name": "Research Bookshelf",
+      "description": "Tall shelves packed with reference books, debate manuals, philosophy texts, and fact-check guides.",
+      "x": 2,
+      "y": 9,
+      "zone_id": "library_corner",
+      "actions": ["browse_books", "search_topic", "pull_reference", "study"]
+    },
+    {
+      "id": "reading_desk",
+      "name": "Reading Desk",
+      "description": "A quiet desk with a reading lamp, perfect for reviewing sources and preparing evidence.",
+      "x": 4,
+      "y": 11,
+      "zone_id": "library_corner",
+      "actions": ["read", "take_notes", "research", "think"]
+    },
+    {
+      "id": "coffee_station",
+      "name": "Coffee Station",
+      "description": "A self-serve coffee and tea station with a variety of hot beverages to keep debaters sharp.",
+      "x": 2,
+      "y": 20,
+      "zone_id": "refreshments",
+      "actions": ["pour_coffee", "make_tea", "grab_water", "chat"]
+    },
+    {
+      "id": "snack_table",
+      "name": "Snack Table",
+      "description": "A table laid out with cookies, fruit, granola bars, and other light refreshments.",
+      "x": 5,
+      "y": 22,
+      "zone_id": "refreshments",
+      "actions": ["grab_snack", "eat", "browse_options", "chat"]
+    },
+    {
+      "id": "lounge_couch",
+      "name": "Lounge Couch",
+      "description": "A comfortable sectional couch where debaters relax and discuss the day's rounds informally.",
+      "x": 13,
+      "y": 21,
+      "zone_id": "hallway_lounge",
+      "actions": ["sit", "rest", "chat", "debrief"]
+    },
+    {
+      "id": "bulletin_board",
+      "name": "Bulletin Board",
+      "description": "A large cork board displaying the tournament bracket, schedules, room assignments, and announcements.",
+      "x": 17,
+      "y": 20,
+      "zone_id": "hallway_lounge",
+      "actions": ["check_schedule", "read_announcements", "find_room", "check_results"]
+    },
+    {
+      "id": "judges_table",
+      "name": "Judges' Table",
+      "description": "A long mahogany table with scorecards, rubrics, and deliberation notes spread across its surface.",
+      "x": 26,
+      "y": 10,
+      "zone_id": "judges_room",
+      "actions": ["review_scores", "deliberate", "write_feedback", "discuss_performance"]
+    },
+    {
+      "id": "trophy_case",
+      "name": "Trophy Case",
+      "description": "A glass display case showcasing gleaming trophies, medals, and plaques from past debate championships.",
+      "x": 25,
+      "y": 20,
+      "zone_id": "trophy_room",
+      "actions": ["admire", "read_inscriptions", "photograph", "reflect"]
+    },
+    {
+      "id": "wall_of_fame",
+      "name": "Wall of Fame",
+      "description": "A wall covered with framed photographs and nameplates of the club's most distinguished debaters throughout the years.",
+      "x": 27,
+      "y": 22,
+      "zone_id": "trophy_room",
+      "actions": ["admire", "read_names", "learn_history", "photograph"]
+    }
+  ]
+}

@@ -18,15 +18,18 @@ logger = logging.getLogger(__name__)
 class SimulationEngine:
     """Manages the simulation world and agent lifecycle."""
 
-    def __init__(self, world: World, llm: LLMAdapter | None = None):
+    def __init__(self, world: World, llm: LLMAdapter | None = None, locale: str = "en"):
         self.world = world
         self.llm = llm
+        self.locale = locale
         self.agents: dict[str, Agent] = {}
         self.tick_count = 0
         self.running = False
         self.speed = 1  # 1x, 2x, 3x
         self._tick_task: asyncio.Task | None = None
         self._broadcast_callback = None
+        self._game_master = None  # Set by room for event injection
+        self._recent_events: list[dict] = []  # Rolling buffer for GM context
 
     def add_agent(self, config: AgentConfig) -> Agent:
         """Create and register a new agent."""
@@ -45,6 +48,10 @@ class SimulationEngine:
     def set_broadcast_callback(self, callback):
         """Set the function used to broadcast state updates to clients."""
         self._broadcast_callback = callback
+
+    def set_game_master(self, game_master):
+        """Set the GameMaster for event injection."""
+        self._game_master = game_master
 
     async def start(self):
         """Start the simulation tick loop."""
@@ -115,6 +122,7 @@ class SimulationEngine:
                     world=self.world,
                     other_agents=other_agents,
                     llm=self.llm,
+                    locale=self.locale,
                 )
                 events = list(result.get("actions", []))
                 if result.get("advisor_response"):
@@ -134,6 +142,19 @@ class SimulationEngine:
                 all_events.extend(result)
             elif isinstance(result, Exception):
                 logger.error(f"Agent tick exception: {result}")
+
+        # GameMaster event injection (every N ticks)
+        if self._game_master and hasattr(self._game_master, 'maybe_inject_event'):
+            try:
+                event = await self._game_master.maybe_inject_event(self, self._recent_events)
+                if event:
+                    all_events.append(event)
+            except Exception as e:
+                logger.error(f"GameMaster event injection error: {e}")
+
+        # Keep a rolling buffer of recent events for GM context
+        self._recent_events.extend(all_events)
+        self._recent_events = self._recent_events[-50:]  # Keep last 50
 
         return all_events
 

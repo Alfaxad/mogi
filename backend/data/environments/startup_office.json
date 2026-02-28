@@ -1,0 +1,271 @@
+{
+  "id": "startup_office",
+  "name": "Startup Office",
+  "grid_width": 30,
+  "grid_height": 30,
+  "time_hour": 9,
+  "time_minute": 0,
+  "day": 1,
+  "weather": "clear",
+
+  "water": [],
+
+  "roads": [
+    {"x": 7, "y": 6, "w": 1, "h": 16},
+    {"x": 22, "y": 6, "w": 1, "h": 16},
+    {"x": 7, "y": 6, "w": 16, "h": 1},
+    {"x": 7, "y": 16, "w": 16, "h": 1},
+    {"x": 7, "y": 21, "w": 16, "h": 1},
+    {"x": 10, "y": 22, "w": 1, "h": 5},
+    {"x": 19, "y": 22, "w": 1, "h": 5},
+    {"x": 1, "y": 6, "w": 6, "h": 1},
+    {"x": 1, "y": 13, "w": 6, "h": 1},
+    {"x": 1, "y": 18, "w": 6, "h": 1},
+    {"x": 23, "y": 6, "w": 6, "h": 1},
+    {"x": 23, "y": 18, "w": 6, "h": 1},
+    {"x": 16, "y": 1, "w": 1, "h": 5},
+    {"x": 8, "y": 17, "w": 14, "h": 1}
+  ],
+
+  "zones": [
+    {
+      "id": "open_floor",
+      "name": "Open Floor Plan",
+      "description": "The main work area with rows of standing desks, monitors, and collaborative spaces. The heart of the startup's daily operations.",
+      "tile_rect": {"x": 8, "y": 8, "w": 14, "h": 8},
+      "tile_type": "floor"
+    },
+    {
+      "id": "ceo_office",
+      "name": "CEO Office",
+      "description": "A corner office with a large desk, a leather couch, and floor-to-ceiling windows overlooking the city.",
+      "tile_rect": {"x": 24, "y": 1, "w": 5, "h": 5},
+      "tile_type": "floor"
+    },
+    {
+      "id": "meeting_room",
+      "name": "Meeting Room",
+      "description": "A glass-walled conference room with a long table, a projector screen, and whiteboard walls.",
+      "tile_rect": {"x": 1, "y": 1, "w": 6, "h": 5},
+      "tile_type": "floor"
+    },
+    {
+      "id": "kitchen",
+      "name": "Kitchen & Break Room",
+      "description": "A bright break room with a coffee machine, snack bar, fridge, and a small dining area for the team.",
+      "tile_rect": {"x": 1, "y": 8, "w": 5, "h": 5},
+      "tile_type": "floor"
+    },
+    {
+      "id": "server_room",
+      "name": "Server Room",
+      "description": "A temperature-controlled room housing server racks, networking equipment, and blinking status LEDs.",
+      "tile_rect": {"x": 24, "y": 19, "w": 5, "h": 5},
+      "tile_type": "floor"
+    },
+    {
+      "id": "rooftop",
+      "name": "Rooftop Terrace",
+      "description": "An outdoor terrace with potted plants, lounge chairs, and a panoramic view of the city skyline.",
+      "tile_rect": {"x": 8, "y": 1, "w": 8, "h": 5},
+      "tile_type": "grass"
+    },
+    {
+      "id": "lobby",
+      "name": "Reception Lobby",
+      "description": "The main entrance with a sleek reception desk, comfortable couches, and the company logo on the wall.",
+      "tile_rect": {"x": 10, "y": 22, "w": 10, "h": 5},
+      "tile_type": "floor"
+    },
+    {
+      "id": "game_room",
+      "name": "Game Room",
+      "description": "A recreational space with a ping pong table, bean bag chairs, and a shelf of board games for unwinding.",
+      "tile_rect": {"x": 1, "y": 19, "w": 6, "h": 5},
+      "tile_type": "floor"
+    }
+  ],
+
+  "objects": [
+    {
+      "id": "standing_desk_1",
+      "name": "Standing Desk",
+      "description": "An adjustable standing desk with a dual-monitor setup and mechanical keyboard.",
+      "x": 10,
+      "y": 9,
+      "zone_id": "open_floor",
+      "actions": ["work", "code", "check_email", "adjust_height"]
+    },
+    {
+      "id": "standing_desk_2",
+      "name": "Standing Desk",
+      "description": "An adjustable standing desk with a laptop dock and ergonomic accessories.",
+      "x": 14,
+      "y": 9,
+      "zone_id": "open_floor",
+      "actions": ["work", "code", "check_email", "adjust_height"]
+    },
+    {
+      "id": "standing_desk_3",
+      "name": "Standing Desk",
+      "description": "An adjustable standing desk near the window with natural light.",
+      "x": 18,
+      "y": 9,
+      "zone_id": "open_floor",
+      "actions": ["work", "code", "check_email", "adjust_height"]
+    },
+    {
+      "id": "whiteboard",
+      "name": "Whiteboard Wall",
+      "description": "A large whiteboard wall covered in diagrams, sprint plans, and sticky notes.",
+      "x": 12,
+      "y": 13,
+      "zone_id": "open_floor",
+      "actions": ["brainstorm", "draw_diagram", "write_notes", "erase"]
+    },
+    {
+      "id": "water_cooler",
+      "name": "Water Cooler",
+      "description": "A water cooler station where employees gather for quick chats.",
+      "x": 20,
+      "y": 12,
+      "zone_id": "open_floor",
+      "actions": ["drink_water", "chat", "take_a_break"]
+    },
+    {
+      "id": "ceo_desk",
+      "name": "CEO Desk",
+      "description": "A large executive desk with a widescreen monitor, family photos, and a stack of reports.",
+      "x": 26,
+      "y": 2,
+      "zone_id": "ceo_office",
+      "actions": ["work", "review_reports", "make_calls", "check_email"]
+    },
+    {
+      "id": "ceo_couch",
+      "name": "Leather Couch",
+      "description": "A comfortable leather couch for informal meetings and quick breaks.",
+      "x": 25,
+      "y": 4,
+      "zone_id": "ceo_office",
+      "actions": ["sit", "rest", "chat", "think"]
+    },
+    {
+      "id": "meeting_table",
+      "name": "Conference Table",
+      "description": "A long oval table with chairs for eight, a speakerphone in the center, and a projector overhead.",
+      "x": 3,
+      "y": 3,
+      "zone_id": "meeting_room",
+      "actions": ["hold_meeting", "present", "discuss", "take_notes"]
+    },
+    {
+      "id": "projector_screen",
+      "name": "Projector Screen",
+      "description": "A retractable projector screen mounted on the wall for presentations and demos.",
+      "x": 1,
+      "y": 2,
+      "zone_id": "meeting_room",
+      "actions": ["present_slides", "watch_demo", "share_screen"]
+    },
+    {
+      "id": "coffee_machine",
+      "name": "Coffee Machine",
+      "description": "A high-end espresso machine that keeps the team fueled throughout the day.",
+      "x": 2,
+      "y": 8,
+      "zone_id": "kitchen",
+      "actions": ["make_coffee", "make_espresso", "make_tea", "chat"]
+    },
+    {
+      "id": "snack_bar",
+      "name": "Snack Bar",
+      "description": "A counter stocked with granola bars, chips, fruit, and other office snacks.",
+      "x": 4,
+      "y": 10,
+      "zone_id": "kitchen",
+      "actions": ["grab_snack", "browse_snacks", "eat"]
+    },
+    {
+      "id": "kitchen_fridge",
+      "name": "Office Fridge",
+      "description": "A large refrigerator filled with labeled lunches, drinks, and leftover pizza.",
+      "x": 1,
+      "y": 11,
+      "zone_id": "kitchen",
+      "actions": ["store_food", "grab_drink", "check_leftovers"]
+    },
+    {
+      "id": "server_rack",
+      "name": "Server Rack",
+      "description": "A tall server rack with blinking lights, humming fans, and neatly organized cables.",
+      "x": 26,
+      "y": 20,
+      "zone_id": "server_room",
+      "actions": ["monitor_servers", "check_status", "troubleshoot", "inspect"]
+    },
+    {
+      "id": "network_switch",
+      "name": "Network Switch Panel",
+      "description": "A wall-mounted panel with Ethernet ports and fiber connections running to every room.",
+      "x": 28,
+      "y": 22,
+      "zone_id": "server_room",
+      "actions": ["check_connections", "troubleshoot", "inspect"]
+    },
+    {
+      "id": "rooftop_chairs",
+      "name": "Lounge Chairs",
+      "description": "A pair of comfortable lounge chairs with cushions, perfect for outdoor breaks.",
+      "x": 10,
+      "y": 3,
+      "zone_id": "rooftop",
+      "actions": ["sit", "relax", "enjoy_view", "chat", "sunbathe"]
+    },
+    {
+      "id": "rooftop_planter",
+      "name": "Planter Box",
+      "description": "A wooden planter box with herbs and succulents maintained by the team.",
+      "x": 14,
+      "y": 2,
+      "zone_id": "rooftop",
+      "actions": ["water_plants", "admire", "pick_herbs"]
+    },
+    {
+      "id": "reception_desk",
+      "name": "Reception Desk",
+      "description": "A modern reception desk with a visitor sign-in tablet and a bowl of mints.",
+      "x": 14,
+      "y": 23,
+      "zone_id": "lobby",
+      "actions": ["greet_visitors", "sign_in", "check_schedule", "chat"]
+    },
+    {
+      "id": "lobby_couch",
+      "name": "Lobby Couch",
+      "description": "A stylish couch where visitors and employees wait and chat.",
+      "x": 17,
+      "y": 25,
+      "zone_id": "lobby",
+      "actions": ["sit", "wait", "read_magazine", "chat"]
+    },
+    {
+      "id": "ping_pong_table",
+      "name": "Ping Pong Table",
+      "description": "A regulation-size ping pong table with paddles and balls ready for a match.",
+      "x": 3,
+      "y": 20,
+      "zone_id": "game_room",
+      "actions": ["play_ping_pong", "practice", "challenge_coworker"]
+    },
+    {
+      "id": "bean_bags",
+      "name": "Bean Bag Corner",
+      "description": "A cozy corner with oversized bean bags, perfect for casual hangouts or a quick nap.",
+      "x": 5,
+      "y": 22,
+      "zone_id": "game_room",
+      "actions": ["sit", "relax", "nap", "chat", "play_games"]
+    }
+  ]
+}
