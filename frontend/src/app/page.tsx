@@ -7,23 +7,40 @@ import ChatSidebar from "@/components/ui/ChatSidebar";
 import WorldHUD from "@/components/ui/WorldHUD";
 import AgentInfoPanel from "@/components/ui/AgentInfoPanel";
 import ScenarioSetup from "@/components/ui/ScenarioSetup";
+import SpeechBubble from "@/components/game/SpeechBubble";
+import type { RoomInfo, Locale } from "@/types/simulation";
 
 function GameContent() {
-  const { connect, startSimulation, setPlayerAgent } = useSimulation();
+  const {
+    connect,
+    startSimulation,
+    setPlayerAgent,
+    setLocale,
+    setGameMode,
+    speechBubbles,
+    gameMode,
+    roomCode,
+  } = useSimulation();
   const [mode, setMode] = useState<"setup" | "playing">("setup");
   const [selectedAgent, setSelectedAgent] = useState<string | null>(null);
 
   const handleStart = useCallback(
-    (_scenarioId: string, playerAgent: string, _apiKey: string) => {
-      setPlayerAgent(playerAgent);
+    (roomInfo: RoomInfo, playerAgent: string | null, locale: Locale) => {
+      setGameMode(roomInfo.mode);
+      setLocale(locale);
+      if (playerAgent) {
+        setPlayerAgent(playerAgent);
+      }
+
+      // WebSocket room code is already set by createRoom/joinRoom in context
+      // but if not, set it now via the websocket manager
       connect();
-      // Small delay to let WebSocket connect before starting
       setTimeout(() => {
         startSimulation();
       }, 500);
       setMode("playing");
     },
-    [connect, startSimulation, setPlayerAgent]
+    [connect, startSimulation, setPlayerAgent, setLocale, setGameMode]
   );
 
   if (mode === "setup") {
@@ -31,7 +48,7 @@ function GameContent() {
   }
 
   return (
-    <div className="flex h-screen bg-gray-950">
+    <div className="flex h-screen bg-background">
       <div className="flex-1 relative">
         <WorldHUD />
         <div className="absolute inset-0 top-12">
@@ -39,12 +56,29 @@ function GameContent() {
             onAgentClick={setSelectedAgent}
             selectedAgent={selectedAgent}
           />
+
+          {/* Speech bubbles overlaid on canvas */}
+          {speechBubbles.map((bubble) => (
+            <SpeechBubble key={bubble.id} bubble={bubble} />
+          ))}
         </div>
         {selectedAgent && (
           <AgentInfoPanel
             agentName={selectedAgent}
             onClose={() => setSelectedAgent(null)}
           />
+        )}
+
+        {/* Room code display for multiplayer */}
+        {roomCode && gameMode !== "single" && (
+          <div className="absolute top-16 right-4 glass-panel rounded-lg px-3 py-2 z-10">
+            <p className="text-[10px] text-muted-foreground uppercase tracking-wider">
+              Room Code
+            </p>
+            <p className="text-lg font-mono font-bold text-primary tracking-widest">
+              {roomCode}
+            </p>
+          </div>
         )}
       </div>
       <ChatSidebar />

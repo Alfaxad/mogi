@@ -21,7 +21,7 @@ export default function IsometricCanvas({
   selectedAgent,
 }: IsometricCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const { world, agents } = useSimulation();
+  const { world, agents, speechBubbles } = useSimulation();
   const [camera, setCamera] = useState<Camera>({ x: 0, y: 0, zoom: 1 });
   const [isDragging, setIsDragging] = useState(false);
   const [lastMouse, setLastMouse] = useState({ x: 0, y: 0 });
@@ -54,7 +54,7 @@ export default function IsometricCanvas({
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       // Background
-      ctx.fillStyle = "#1a1a2e";
+      ctx.fillStyle = "#0f1219";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       // Draw tiles
@@ -113,12 +113,27 @@ export default function IsometricCanvas({
         );
       }
 
+      // Update speech bubble positions based on agent locations
+      for (const bubble of speechBubbles) {
+        const agent = agents[bubble.agentName];
+        if (agent) {
+          const [bx, by] = gridToScreen(
+            agent.location[0],
+            agent.location[1],
+            camera
+          );
+          // Mutate directly for performance (DOM positions updated by React)
+          bubble.screenX = bx;
+          bubble.screenY = by - 30 * camera.zoom;
+        }
+      }
+
       animFrameRef.current = requestAnimationFrame(render);
     };
 
     animFrameRef.current = requestAnimationFrame(render);
     return () => cancelAnimationFrame(animFrameRef.current);
-  }, [world, agents, camera, selectedAgent]);
+  }, [world, agents, camera, selectedAgent, speechBubbles]);
 
   // Mouse handlers
   const handleMouseDown = useCallback((e: React.MouseEvent) => {

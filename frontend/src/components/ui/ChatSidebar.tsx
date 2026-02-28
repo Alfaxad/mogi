@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import { useSimulation } from "@/context/SimulationContext";
+import { useTranslation } from "@/i18n/useTranslation";
 
 interface ChatMessage {
   id: string;
@@ -11,12 +12,13 @@ interface ChatMessage {
 }
 
 export default function ChatSidebar() {
-  const { agents, playerAgent, sendAdvisorMessage, events, time } =
+  const { agents, playerAgent, sendAdvisorMessage, events, time, locale, gameMode } =
     useSimulation();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
   const lastProcessedRef = useRef(0);
+  const t = useTranslation(locale);
 
   const agent = playerAgent ? agents[playerAgent] : null;
 
@@ -63,18 +65,23 @@ export default function ChatSidebar() {
     setInput("");
   };
 
+  // In clubhouse mode, hide the chat sidebar
+  if (gameMode === "clubhouse") {
+    return null;
+  }
+
   return (
-    <div className="w-80 bg-gray-900 border-l border-gray-700 flex flex-col h-full">
+    <div className="w-80 bg-sidebar border-l border-sidebar-border flex flex-col h-full">
       {/* Agent status */}
-      <div className="p-3 border-b border-gray-700">
-        <h3 className="text-sm font-semibold text-white">
-          {agent ? `${agent.name} — ${agent.role}` : "No agent selected"}
+      <div className="p-3 border-b border-border deco-border">
+        <h3 className="text-sm font-semibold text-sidebar-foreground">
+          {agent ? `${agent.name} — ${agent.role}` : t("chat.noAgent")}
         </h3>
         {agent && (
-          <div className="mt-1 text-xs text-gray-400">
-            <p>{agent.action_description || "Idle"}</p>
-            <p className="text-gray-500">
-              Feeling: {agent.emotion || "neutral"}
+          <div className="mt-1 text-xs text-muted-foreground">
+            <p>{agent.action_description || t("agent.idle")}</p>
+            <p className="text-muted-foreground/60">
+              {t("agent.emotion")}: {agent.emotion || t("agent.neutral")}
             </p>
           </div>
         )}
@@ -83,8 +90,8 @@ export default function ChatSidebar() {
       {/* Messages */}
       <div ref={scrollRef} className="flex-1 overflow-y-auto p-3 space-y-2">
         {messages.length === 0 && (
-          <p className="text-gray-500 text-xs text-center mt-8">
-            Send advice to your agent...
+          <p className="text-muted-foreground text-xs text-center mt-8">
+            {t("chat.empty")}
           </p>
         )}
         {messages.map((msg) => (
@@ -95,8 +102,8 @@ export default function ChatSidebar() {
             <div
               className={`max-w-[80%] rounded-lg px-3 py-2 text-sm ${
                 msg.sender === "human"
-                  ? "bg-blue-600 text-white"
-                  : "bg-gray-700 text-gray-200"
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-secondary text-secondary-foreground"
               }`}
             >
               <p>{msg.text}</p>
@@ -107,21 +114,21 @@ export default function ChatSidebar() {
       </div>
 
       {/* Input */}
-      <div className="p-3 border-t border-gray-700">
+      <div className="p-3 border-t border-border">
         <div className="flex gap-2">
           <input
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleSend()}
-            placeholder="Advise your agent..."
-            className="flex-1 bg-gray-800 text-white text-sm rounded-lg px-3 py-2 border border-gray-600 focus:border-blue-500 focus:outline-none"
+            placeholder={t("chat.placeholder")}
+            className="flex-1 text-foreground text-sm rounded-lg px-3 py-2"
           />
           <button
             onClick={handleSend}
-            className="bg-blue-600 hover:bg-blue-500 text-white text-sm px-3 py-2 rounded-lg"
+            className="bg-primary hover:bg-primary/90 text-primary-foreground text-sm px-3 py-2 rounded-lg transition btn-glow"
           >
-            Send
+            {t("chat.send")}
           </button>
         </div>
       </div>

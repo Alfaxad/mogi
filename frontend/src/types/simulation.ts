@@ -84,6 +84,41 @@ export interface SimulationEvent {
   [key: string]: unknown;
 }
 
+/** Speech event with optional voice audio */
+export interface AgentSpeechEvent extends SimulationEvent {
+  type: "agent_speech";
+  agent_name: string;
+  speech: string;
+  emotion: string;
+  partner: string;
+  audio_base64?: string;
+}
+
+/** Active speech bubble shown on the isometric canvas */
+export interface SpeechBubbleData {
+  id: string;
+  agentName: string;
+  text: string;
+  screenX: number;
+  screenY: number;
+  startTime: number;
+  duration: number; // ms
+  fading: boolean;
+}
+
+/** Room info returned from the API */
+export interface RoomInfo {
+  room_code: string;
+  world: string;
+  agents: string[];
+  player_agent: string | null;
+  mode: GameMode;
+  voice_enabled: boolean;
+}
+
+export type GameMode = "single" | "clubhouse" | "coop";
+export type Locale = "en" | "ja";
+
 export interface ScenarioSummary {
   id: string;
   name: string;

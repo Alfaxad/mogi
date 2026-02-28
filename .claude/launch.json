@@ -1,0 +1,19 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "backend",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "mogi.server"],
+      "port": 8000,
+      "cwd": "/Users/alfaxad/Desktop/Mogi/mogi-app/backend"
+    },
+    {
+      "name": "frontend",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev"],
+      "port": 3000,
+      "cwd": "/Users/alfaxad/Desktop/Mogi/mogi-app/frontend"
+    }
+  ]
+}

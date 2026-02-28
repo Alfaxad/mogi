@@ -2,23 +2,44 @@ type MessageHandler = (data: Record<string, unknown>) => void;
 
 export class WebSocketManager {
   private ws: WebSocket | null = null;
-  private url: string;
+  private baseUrl: string;
+  private roomCode: string | null = null;
   private handlers: Map<string, MessageHandler[]> = new Map();
   private reconnectAttempts = 0;
   private maxReconnectAttempts = 10;
   private reconnectTimeout: ReturnType<typeof setTimeout> | null = null;
 
-  constructor(url: string = typeof window !== "undefined" ? `ws://${window.location.host}/ws/simulation` : "ws://localhost:8000/ws/simulation") {
-    this.url = url;
+  constructor() {
+    this.baseUrl =
+      typeof window !== "undefined"
+        ? `ws://${window.location.host}/ws/simulation`
+        : "ws://localhost:8000/ws/simulation";
+  }
+
+  /** Set the room code before connecting */
+  setRoomCode(code: string): void {
+    this.roomCode = code;
+  }
+
+  /** Build full WebSocket URL with room code */
+  private get url(): string {
+    if (!this.roomCode) {
+      throw new Error("Room code must be set before connecting");
+    }
+    return `${this.baseUrl}/${this.roomCode}`;
   }
 
   connect(): void {
     if (this.ws?.readyState === WebSocket.OPEN) return;
+    if (!this.roomCode) {
+      console.error("Cannot connect: no room code set");
+      return;
+    }
 
     this.ws = new WebSocket(this.url);
 
     this.ws.onopen = () => {
-      console.log("WebSocket connected");
+      console.log("WebSocket connected to room:", this.roomCode);
       this.reconnectAttempts = 0;
       this.emit("connection", { status: "connected" });
     };
@@ -50,7 +71,7 @@ export class WebSocketManager {
       clearTimeout(this.reconnectTimeout);
       this.reconnectTimeout = null;
     }
-    this.reconnectAttempts = this.maxReconnectAttempts; // prevent reconnection
+    this.reconnectAttempts = this.maxReconnectAttempts;
     this.ws?.close();
     this.ws = null;
   }
@@ -67,7 +88,6 @@ export class WebSocketManager {
     }
     this.handlers.get(type)!.push(handler);
 
-    // Return unsubscribe function
     return () => {
       const handlers = this.handlers.get(type);
       if (handlers) {

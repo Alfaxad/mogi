@@ -9,12 +9,17 @@ import React, {
   useCallback,
 } from "react";
 import { WebSocketManager } from "@/lib/websocket";
+import { AudioManager } from "@/lib/audio";
 import type {
   WorldState,
   AgentState,
   SimulationEvent,
   TickUpdate,
   SimulationState,
+  SpeechBubbleData,
+  GameMode,
+  Locale,
+  RoomInfo,
 } from "@/types/simulation";
 
 interface SimulationContextValue {
@@ -30,7 +35,23 @@ interface SimulationContextValue {
   speed: number;
   playerAgent: string | null;
 
+  // Room
+  roomCode: string | null;
+  gameMode: GameMode;
+  locale: Locale;
+
+  // Speech & voice
+  speechBubbles: SpeechBubbleData[];
+  audioManager: AudioManager;
+
   // Actions
+  createRoom: (
+    mode: GameMode,
+    scenarioId: string,
+    playerAgentName: string | null,
+    locale: Locale
+  ) => Promise<RoomInfo>;
+  joinRoom: (code: string) => Promise<RoomInfo>;
   connect: () => void;
   disconnect: () => void;
   sendAdvisorMessage: (agentName: string, message: string) => void;
@@ -38,6 +59,8 @@ interface SimulationContextValue {
   stopSimulation: () => void;
   setSpeed: (speed: number) => void;
   setPlayerAgent: (name: string) => void;
+  setLocale: (locale: Locale) => void;
+  setGameMode: (mode: GameMode) => void;
 }
 
 const SimulationContext = createContext<SimulationContextValue | null>(null);
@@ -48,6 +71,8 @@ export function SimulationProvider({
   children: React.ReactNode;
 }) {
   const wsRef = useRef<WebSocketManager | null>(null);
+  const audioRef = useRef<AudioManager>(new AudioManager());
+
   const [world, setWorld] = useState<WorldState | null>(null);
   const [agents, setAgents] = useState<Record<string, AgentState>>({});
   const [tick, setTick] = useState(0);
@@ -59,6 +84,15 @@ export function SimulationProvider({
   const [speed, setSpeedState] = useState(1);
   const [playerAgent, setPlayerAgent] = useState<string | null>(null);
 
+  // Room state
+  const [roomCode, setRoomCode] = useState<string | null>(null);
+  const [gameMode, setGameMode] = useState<GameMode>("single");
+  const [locale, setLocale] = useState<Locale>("en");
+
+  // Speech bubbles
+  const [speechBubbles, setSpeechBubbles] = useState<SpeechBubbleData[]>([]);
+
+  // Initialize WebSocket
   useEffect(() => {
     const ws = new WebSocketManager();
     wsRef.current = ws;
@@ -83,12 +117,134 @@ export function SimulationProvider({
       setTime(update.time);
       setDay(update.day);
       setEvents((prev) => [...prev.slice(-50), ...update.events]);
+
+      // Process speech events for bubbles
+      for (const event of update.events) {
+        if (event.type === "agent_speech") {
+          const agentName = (event.agent_name as string) || event.agent_id;
+          const text = (event.speech as string) || "";
+          const audioBase64 = event.audio_base64 as string | undefined;
+
+          // Create speech bubble
+          const bubbleId = `${Date.now()}-${agentName}`;
+          const baseDuration = Math.max(2000, text.length * 60);
+
+          setSpeechBubbles((prev) => [
+            ...prev.filter((b) => b.agentName !== agentName), // one bubble per agent
+            {
+              id: bubbleId,
+              agentName,
+              text,
+              screenX: 0, // updated by canvas
+              screenY: 0,
+              startTime: Date.now(),
+              duration: baseDuration,
+              fading: false,
+            },
+          ]);
+
+          // Play audio if present
+          if (audioBase64) {
+            audioRef.current
+              .playAgentSpeech(audioBase64)
+              .then((durationMs) => {
+                // Extend bubble to match audio duration
+                setSpeechBubbles((prev) =>
+                  prev.map((b) =>
+                    b.id === bubbleId
+                      ? { ...b, duration: Math.max(b.duration, durationMs) }
+                      : b
+                  )
+                );
+              })
+              .catch(() => {
+                /* graceful degradation */
+              });
+          }
+
+          // Schedule bubble removal
+          setTimeout(() => {
+            setSpeechBubbles((prev) =>
+              prev.map((b) =>
+                b.id === bubbleId ? { ...b, fading: true } : b
+              )
+            );
+            setTimeout(() => {
+              setSpeechBubbles((prev) =>
+                prev.filter((b) => b.id !== bubbleId)
+              );
+            }, 300);
+          }, baseDuration);
+        }
+      }
     });
 
     return () => {
       ws.disconnect();
     };
   }, []);
+
+  // ── Room Management ──
+
+  const createRoom = useCallback(
+    async (
+      mode: GameMode,
+      scenarioId: string,
+      playerAgentName: string | null,
+      loc: Locale
+    ): Promise<RoomInfo> => {
+      const res = await fetch("/api/rooms/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          scenario_id: scenarioId,
+          player_agent_name: playerAgentName,
+          mode,
+          locale: loc,
+        }),
+      });
+
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.detail || "Failed to create room");
+      }
+
+      const info: RoomInfo = await res.json();
+      setRoomCode(info.room_code);
+      setGameMode(mode);
+      setLocale(loc);
+
+      // Set room code on websocket
+      wsRef.current?.setRoomCode(info.room_code);
+
+      return info;
+    },
+    []
+  );
+
+  const joinRoom = useCallback(
+    async (code: string): Promise<RoomInfo> => {
+      const res = await fetch(`/api/rooms/${code}/join`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({}),
+      });
+
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.detail || "Room not found");
+      }
+
+      const info: RoomInfo = await res.json();
+      setRoomCode(info.room_code);
+      setGameMode(info.mode);
+
+      wsRef.current?.setRoomCode(info.room_code);
+
+      return info;
+    },
+    []
+  );
 
   const connect = useCallback(() => {
     wsRef.current?.connect();
@@ -137,6 +293,13 @@ export function SimulationProvider({
         running,
         speed,
         playerAgent,
+        roomCode,
+        gameMode,
+        locale,
+        speechBubbles,
+        audioManager: audioRef.current,
+        createRoom,
+        joinRoom,
         connect,
         disconnect,
         sendAdvisorMessage,
@@ -144,6 +307,8 @@ export function SimulationProvider({
         stopSimulation,
         setSpeed,
         setPlayerAgent,
+        setLocale,
+        setGameMode,
       }}
     >
       {children}
