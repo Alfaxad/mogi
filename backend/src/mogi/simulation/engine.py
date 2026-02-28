@@ -106,8 +106,8 @@ class SimulationEngine:
             logger.warning("No LLM configured -- agents will idle")
             return all_events
 
-        # Run cognitive cycle for each agent
-        for name, agent in self.agents.items():
+        # Run cognitive cycle for each agent concurrently
+        async def _run_agent_tick(name: str, agent: Agent) -> list[dict]:
             other_agents = {n: a for n, a in self.agents.items() if n != name}
             try:
                 result = await run_cognitive_tick(
@@ -116,11 +116,24 @@ class SimulationEngine:
                     other_agents=other_agents,
                     llm=self.llm,
                 )
-                all_events.extend(result.get("actions", []))
+                events = list(result.get("actions", []))
                 if result.get("advisor_response"):
-                    all_events.append(result["advisor_response"])
+                    events.append(result["advisor_response"])
+                return events
             except Exception as e:
                 logger.error(f"Cognitive cycle error for {name}: {e}")
+                return []
+
+        results = await asyncio.gather(
+            *[_run_agent_tick(name, agent) for name, agent in self.agents.items()],
+            return_exceptions=True,
+        )
+
+        for result in results:
+            if isinstance(result, list):
+                all_events.extend(result)
+            elif isinstance(result, Exception):
+                logger.error(f"Agent tick exception: {result}")
 
         return all_events
 

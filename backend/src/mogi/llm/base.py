@@ -41,6 +41,7 @@ def create_adapter(
 
     provider='claude'/'anthropic' -> ClaudeAdapter
     provider='openai'             -> OpenAIAdapter
+    provider='mistral'            -> MistralAdapter
     """
     provider = provider.lower().strip()
 
@@ -54,7 +55,12 @@ def create_adapter(
 
         return OpenAIAdapter(api_key=api_key, model=model)
 
+    if provider == "mistral":
+        from mogi.llm.mistral_adapter import MistralAdapter
+
+        return MistralAdapter(api_key=api_key, model=model)
+
     raise ValueError(
         f"Unknown LLM provider: '{provider}'. "
-        "Supported providers: 'claude', 'anthropic', 'openai'."
+        "Supported providers: 'claude', 'anthropic', 'openai', 'mistral'."
     )
