@@ -3,7 +3,7 @@
  * Singleton — import eventBridge from any module.
  */
 
-import type { AgentState, SimulationEvent } from "@/types/simulation";
+import type { AgentState } from "@/types/simulation";
 
 // Event payload types
 export interface EventMap {

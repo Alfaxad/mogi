@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useCallback } from "react";
+import React, { useEffect, useRef } from "react";
 import { eventBridge } from "./EventBridge";
 
 interface PhaserGameProps {
@@ -11,7 +11,6 @@ interface PhaserGameProps {
 export default function PhaserGame({ onAgentClick, selectedAgent }: PhaserGameProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const gameRef = useRef<Phaser.Game | null>(null);
-  const destroyingRef = useRef(false);
 
   // Initialize Phaser (dynamic import to avoid SSR)
   useEffect(() => {
@@ -20,53 +19,55 @@ export default function PhaserGame({ onAgentClick, selectedAgent }: PhaserGamePr
     let mounted = true;
 
     (async () => {
-      const Phaser = await import("phaser");
+      try {
+        const Phaser = await import("phaser");
 
-      if (!mounted || !containerRef.current) return;
+        if (!mounted || !containerRef.current) return;
 
-      // Import scene dynamically too
-      const { VilleScene } = await import("./scenes/VilleScene");
+        // Import scene dynamically too
+        const { VilleScene } = await import("./scenes/VilleScene");
 
-      if (!mounted || !containerRef.current) return;
+        if (!mounted || !containerRef.current) return;
 
-      const game = new Phaser.Game({
-        type: Phaser.AUTO,
-        parent: containerRef.current,
-        pixelArt: true,
-        roundPixels: true,
-        antialias: false,
-        backgroundColor: "#1a1a2e",
-        scale: {
-          mode: Phaser.Scale.RESIZE,
-          width: "100%",
-          height: "100%",
-        },
-        physics: {
-          default: "arcade",
-          arcade: {
-            gravity: { x: 0, y: 0 },
-            debug: false,
+        const game = new Phaser.Game({
+          type: Phaser.AUTO,
+          parent: containerRef.current,
+          pixelArt: true,
+          roundPixels: true,
+          antialias: false,
+          backgroundColor: "#1a1a2e",
+          scale: {
+            mode: Phaser.Scale.RESIZE,
+            width: 800,
+            height: 600,
           },
-        },
-        scene: [VilleScene],
-      });
+          physics: {
+            default: "arcade",
+            arcade: {
+              gravity: { x: 0, y: 0 },
+              debug: false,
+            },
+          },
+          scene: [VilleScene],
+        });
 
-      if (!mounted) {
-        game.destroy(true);
-        return;
+        if (!mounted) {
+          game.destroy(true);
+          return;
+        }
+
+        gameRef.current = game;
+      } catch (err) {
+        console.error("[PhaserGame] Failed to initialize Phaser:", err);
       }
-
-      gameRef.current = game;
     })();
 
     return () => {
       mounted = false;
-      destroyingRef.current = true;
       if (gameRef.current) {
         gameRef.current.destroy(true);
         gameRef.current = null;
       }
-      destroyingRef.current = false;
     };
   }, []);
 

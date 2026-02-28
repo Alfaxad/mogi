@@ -1,6 +1,8 @@
 /**
  * Main game scene — stub for Task 1 (fleshed out in Task 3).
  */
+import Phaser from "phaser";
+
 export class VilleScene extends Phaser.Scene {
   constructor() {
     super({ key: "VilleScene" });
