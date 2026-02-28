@@ -11,6 +11,7 @@
 import * as Phaser from "phaser";
 import { eventBridge } from "../EventBridge";
 import { getScenarioConfig, gridToPixel, type ScenarioMapConfig } from "../scenarioMaps";
+import { getDarkness, getAmbientColor, parseTimeToHour } from "../lighting";
 import type { AgentState } from "@/types/simulation";
 
 // ---------------------------------------------------------------------------
@@ -79,6 +80,9 @@ export class VilleScene extends Phaser.Scene {
 
   // --- Task 8: Scenario mapping ---
   private scenarioConfig: ScenarioMapConfig | null = null;
+
+  // --- Task 9: Day/night lighting ---
+  private lightingOverlay!: Phaser.GameObjects.Rectangle;
 
   // Store EventBridge unsubscribe functions for cleanup
   private unsubscribers: Array<() => void> = [];
@@ -175,7 +179,20 @@ export class VilleScene extends Phaser.Scene {
       this.cursors = this.input.keyboard.createCursorKeys();
     }
 
-    // ----- 6. EventBridge listeners -----
+    // ----- 6. Day/night lighting overlay (fixed to camera) -----
+    this.lightingOverlay = this.add
+      .rectangle(0, 0, this.cameras.main.width * 2, this.cameras.main.height * 2, 0x0c1445)
+      .setDepth(100)
+      .setScrollFactor(0)
+      .setAlpha(0)
+      .setOrigin(0, 0);
+
+    // Resize overlay when game resizes
+    this.scale.on("resize", (gameSize: Phaser.Structs.Size) => {
+      this.lightingOverlay.setSize(gameSize.width * 2, gameSize.height * 2);
+    });
+
+    // ----- 7. EventBridge listeners -----
     this.unsubscribers.push(
       eventBridge.on("focus-agent", ({ agentId }) => {
         this.handleFocusAgent(agentId);
@@ -423,6 +440,23 @@ export class VilleScene extends Phaser.Scene {
         persona.pronunciatio.setText(label);
       }
     }
+
+    // Update day/night lighting
+    this.updateLighting(data.time);
+  }
+
+  /**
+   * Update the day/night lighting overlay based on simulation time.
+   */
+  private updateLighting(timeStr: string): void {
+    const hour = parseTimeToHour(timeStr);
+    const darkness = getDarkness(hour);
+    const ambient = getAmbientColor(hour);
+
+    // Convert ambient color to Phaser integer color
+    const color = Phaser.Display.Color.GetColor(ambient.r, ambient.g, ambient.b);
+    this.lightingOverlay.setFillStyle(color);
+    this.lightingOverlay.setAlpha(darkness * 0.65);
   }
 
   /**
