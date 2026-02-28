@@ -109,6 +109,7 @@ class GameMaster:
                 is_player_controlled=is_player,
                 daily_routine=agent_data.get("daily_routine", ""),
                 lifestyle=agent_data.get("lifestyle", ""),
+                sprite_character=agent_data.get("sprite_character", ""),
             )
 
             engine.add_agent(config)
@@ -159,7 +160,8 @@ class GameMaster:
         )
 
         try:
-            result = await self.llm_large.generate_json(
+            result = await self.llm_large.generate_json_for_agent(
+                "GameMaster",
                 prompt=prompt,
                 temperature=0.9,
             )

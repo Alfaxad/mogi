@@ -10,6 +10,7 @@ SCENARIOS = {
             {
                 "name": "Maya Chen",
                 "role": "cafe owner",
+                "sprite_character": "Isabella_Rodriguez",
                 "personality": {
                     "traits": ["friendly", "outgoing", "hospitable", "curious"],
                     "backstory": "Maya moved to town 3 years ago to open Hobbs Cafe. She's become the social hub of the community — everyone stops by for her famous lattes. She secretly writes poetry in her journal during quiet hours.",
@@ -25,6 +26,7 @@ SCENARIOS = {
             {
                 "name": "Alex Rivera",
                 "role": "librarian",
+                "sprite_character": "Klaus_Mueller",
                 "personality": {
                     "traits": ["intellectual", "quiet", "observant", "kind"],
                     "backstory": "Alex has been the town librarian for 8 years. They're deeply knowledgeable about local history and have a talent for recommending the perfect book. They're secretly working on a novel about the town.",
@@ -40,6 +42,7 @@ SCENARIOS = {
             {
                 "name": "Sam Okafor",
                 "role": "market vendor",
+                "sprite_character": "Carlos_Gomez",
                 "personality": {
                     "traits": ["energetic", "persuasive", "generous", "storyteller"],
                     "backstory": "Sam runs the fruit and produce stand at the town market. Originally from a big city, they came here for a simpler life. They tell amazing stories about their travels while selling fruits.",
@@ -55,6 +58,7 @@ SCENARIOS = {
             {
                 "name": "Rin Tanaka",
                 "role": "artisan",
+                "sprite_character": "Yuriko_Yamamoto",
                 "personality": {
                     "traits": ["creative", "perfectionist", "introspective", "gentle"],
                     "backstory": "Rin is a potter and craftsperson who moved to town seeking inspiration. Their pottery is known for its delicate beauty. They're introverted but form deep connections with those they trust.",
@@ -70,6 +74,7 @@ SCENARIOS = {
             {
                 "name": "Jordan Blake",
                 "role": "newcomer",
+                "sprite_character": "Hailey_Johnson",
                 "personality": {
                     "traits": ["adventurous", "charming", "restless", "witty"],
                     "backstory": "Jordan just arrived in town last week. Nobody knows much about them yet — they seem to be running from something or towards something. They ask a lot of questions and seem genuinely fascinated by small-town life.",
@@ -98,6 +103,7 @@ SCENARIOS = {
             {
                 "name": "Priya Sharma",
                 "role": "overachiever",
+                "sprite_character": "Eddy_Lin",
                 "personality": {
                     "traits": ["ambitious", "organized", "competitive", "secretly insecure"],
                     "backstory": "Priya graduated top of her class and got a full scholarship. She schedules every hour of her day and maintains a perfect GPA, but the pressure is starting to crack her composure. She's terrified of disappointing her family.",
@@ -113,6 +119,7 @@ SCENARIOS = {
             {
                 "name": "Marcus 'DJ' Williams",
                 "role": "party animal",
+                "sprite_character": "Abigail_Chen",
                 "personality": {
                     "traits": ["charismatic", "spontaneous", "loyal", "avoidant"],
                     "backstory": "Marcus is everyone's best friend — he knows every name on the floor and throws the best common room hangouts. Behind the fun persona, he's avoiding thinking about his undeclared major and what he actually wants from life.",
@@ -128,6 +135,7 @@ SCENARIOS = {
             {
                 "name": "Yuki Ando",
                 "role": "introvert",
+                "sprite_character": "Ryan_Park",
                 "personality": {
                     "traits": ["thoughtful", "artistic", "anxious", "perceptive"],
                     "backstory": "Yuki is an art major from a small town who finds the dorm overwhelming. They communicate best through their sketchbook and have a talent for capturing people's true emotions in portraits. They desperately want connection but freeze in social situations.",
@@ -143,6 +151,7 @@ SCENARIOS = {
             {
                 "name": "Zara Okonkwo",
                 "role": "resident advisor",
+                "sprite_character": "Mei_Lin",
                 "personality": {
                     "traits": ["responsible", "empathetic", "authoritative", "burned out"],
                     "backstory": "Zara is a junior serving as RA for the freshman floor. She genuinely cares about her residents but is exhausted from mediating conflicts, enforcing quiet hours, and being everyone's therapist on top of her own coursework.",
@@ -158,6 +167,7 @@ SCENARIOS = {
             {
                 "name": "Leo Vasquez",
                 "role": "transfer student",
+                "sprite_character": "Sam_Moore",
                 "personality": {
                     "traits": ["adaptable", "curious", "guarded", "witty"],
                     "backstory": "Leo transferred from a community college and feels like an outsider among freshmen who already formed friend groups during orientation. They're older, more experienced, but socially starting from scratch. They're determined to make this work.",
@@ -186,6 +196,7 @@ SCENARIOS = {
             {
                 "name": "Nadia Volkov",
                 "role": "founder & CEO",
+                "sprite_character": "Adam_Smith",
                 "personality": {
                     "traits": ["visionary", "demanding", "charismatic", "paranoid"],
                     "backstory": "Nadia dropped out of grad school to build this company. She's brilliant and inspiring but the pressure of a dwindling runway has made her erratic. She makes big promises to investors that the team scrambles to deliver. Six months of funding left.",
@@ -201,6 +212,7 @@ SCENARIOS = {
             {
                 "name": "Kai Nakamura",
                 "role": "lead engineer",
+                "sprite_character": "Jennifer_Moore",
                 "personality": {
                     "traits": ["brilliant", "blunt", "perfectionist", "conflict-averse"],
                     "backstory": "Kai left a cushy FAANG job because Nadia's vision excited them. Now they're burning out trying to build a product that keeps changing scope. They believe in the tech but are losing faith in the leadership. Their code is impeccable; their patience is running thin.",
@@ -216,6 +228,7 @@ SCENARIOS = {
             {
                 "name": "Sophie Laurent",
                 "role": "designer",
+                "sprite_character": "Giorgio_Rossi",
                 "personality": {
                     "traits": ["creative", "empathetic", "passive-aggressive", "idealistic"],
                     "backstory": "Sophie joined because she believed in user-centered design. She's frustrated that her research keeps getting overruled by 'just ship it' mentality. She has a secret job offer from a bigger company and is weighing whether to leave.",
@@ -231,6 +244,7 @@ SCENARIOS = {
             {
                 "name": "Dex Morales",
                 "role": "sales lead",
+                "sprite_character": "Latoya_Williams",
                 "personality": {
                     "traits": ["persuasive", "optimistic", "exaggerating", "hustler"],
                     "backstory": "Dex has been selling the product before it exists. They've closed deals based on features that haven't been built yet, creating tension with engineering. They're the reason the company has any revenue, and they won't let anyone forget it.",
@@ -246,6 +260,7 @@ SCENARIOS = {
             {
                 "name": "Jamie Park",
                 "role": "intern",
+                "sprite_character": "Ayesha_Khan",
                 "personality": {
                     "traits": ["eager", "observant", "nervous", "surprisingly insightful"],
                     "backstory": "Jamie is a college junior interning for the summer. They're wide-eyed and absorbing everything — the brilliance, the dysfunction, all of it. They keep detailed notes and have quietly noticed things the team is too busy to see.",
@@ -274,6 +289,7 @@ SCENARIOS = {
             {
                 "name": "Victoria Sterling",
                 "role": "rhetorician",
+                "sprite_character": "Wolfgang_Schulz",
                 "personality": {
                     "traits": ["eloquent", "strategic", "intimidating", "lonely"],
                     "backstory": "Victoria is the club's star debater — a three-time regional champion with a reputation for dismantling opponents with surgical precision. Behind the polished exterior, she's exhausted by always performing and wonders if anyone sees her as more than a debate machine.",
@@ -289,6 +305,7 @@ SCENARIOS = {
             {
                 "name": "Remy Dubois",
                 "role": "provocateur",
+                "sprite_character": "Carmen_Ortiz",
                 "personality": {
                     "traits": ["contrarian", "brilliant", "abrasive", "secretly caring"],
                     "backstory": "Remy plays devil's advocate as a lifestyle. They'll argue any position just to see if they can win, which makes them both the best practice partner and the most infuriating person in the room. Deep down, they use debate as armor against vulnerability.",
@@ -304,6 +321,7 @@ SCENARIOS = {
             {
                 "name": "Amara Osei",
                 "role": "mediator",
+                "sprite_character": "Arthur_Burton",
                 "personality": {
                     "traits": ["diplomatic", "patient", "perceptive", "conflict-avoidant"],
                     "backstory": "Amara is the club's peacekeeper and the only person Victoria and Remy both respect. She's a skilled debater who chose to focus on judging and coaching rather than competing. She carries the emotional weight of every interpersonal conflict in the club.",
@@ -319,6 +337,7 @@ SCENARIOS = {
             {
                 "name": "Idris Karim",
                 "role": "researcher",
+                "sprite_character": "Jane_Moreno",
                 "personality": {
                     "traits": ["methodical", "knowledgeable", "shy", "stubborn"],
                     "backstory": "Idris is the club's secret weapon — his research briefs are legendary. He can find a statistic for any argument in minutes. He's not flashy on stage but his preparation wins cases. He struggles with public speaking despite knowing more than anyone in the room.",
@@ -334,6 +353,7 @@ SCENARIOS = {
             {
                 "name": "Casey Chen",
                 "role": "newcomer",
+                "sprite_character": "Tom_Moreno",
                 "personality": {
                     "traits": ["enthusiastic", "raw talent", "impulsive", "teachable"],
                     "backstory": "Casey joined debate club on a whim after winning an argument with a professor. They have natural talent but zero technique — raw charisma meets undisciplined thinking. The veterans see potential but worry about their tendency to go off-script.",
@@ -362,6 +382,7 @@ SCENARIOS = {
             {
                 "name": "Eleanor Voss",
                 "role": "host & matriarch",
+                "sprite_character": "John_Lin",
                 "personality": {
                     "traits": ["gracious", "controlling", "perceptive", "guilt-ridden"],
                     "backstory": "Eleanor organized this dinner to bring the family together after a year of distance. She's a retired literature professor who believes in the power of shared meals to heal wounds. But she also has a secret she's been keeping — one that could explain why the family drifted apart in the first place.",
@@ -377,6 +398,7 @@ SCENARIOS = {
             {
                 "name": "David Voss",
                 "role": "eldest son",
+                "sprite_character": "Maria_Lopez",
                 "personality": {
                     "traits": ["responsible", "resentful", "dry humor", "protective"],
                     "backstory": "David is a surgeon who always did what was expected of him. He's tired of being the reliable one while his siblings got to chase their dreams. He came tonight because Eleanor asked, but he's not sure he can keep pretending everything is fine between them.",
@@ -392,6 +414,7 @@ SCENARIOS = {
             {
                 "name": "Mira Voss-Chen",
                 "role": "youngest daughter",
+                "sprite_character": "Klaus_Mueller",
                 "personality": {
                     "traits": ["free-spirited", "empathetic", "avoidant", "artistic"],
                     "backstory": "Mira dropped out of law school to become a ceramicist, which caused a rift with her family. She's just returned from a year abroad and is nervous about facing everyone. She's the only one who still talks to all her siblings and secretly hopes tonight can fix things.",
@@ -407,6 +430,7 @@ SCENARIOS = {
             {
                 "name": "James Okafor-Voss",
                 "role": "son-in-law",
+                "sprite_character": "Isabella_Rodriguez",
                 "personality": {
                     "traits": ["charming", "outsider", "observant", "conflicted"],
                     "backstory": "James married into the Voss family three years ago. He adores his spouse but has always felt like he's performing at family events. Tonight he's carrying a secret — he and his partner are separating, and nobody at the table knows yet.",
@@ -422,6 +446,7 @@ SCENARIOS = {
             {
                 "name": "Sadie Voss",
                 "role": "teenage grandchild",
+                "sprite_character": "Mei_Lin",
                 "personality": {
                     "traits": ["perceptive", "sardonic", "lonely", "wise beyond years"],
                     "backstory": "Sadie is 17 and sees everything the adults think they're hiding. She's been keeping a journal of family dynamics since she was 12. She loves her grandmother fiercely but is angry at how the family pretends everything is okay. She's the only one brave enough to say what everyone is thinking.",

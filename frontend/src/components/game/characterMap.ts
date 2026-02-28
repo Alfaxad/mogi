@@ -1,6 +1,6 @@
 /**
  * Maps generative_agents' 25 character sprites to Mogi's scenario agents.
- * Each scenario has 6 agents; 25 unique characters assigned by personality fit.
+ * Each scenario has 5 agents; 25 unique characters assigned by personality fit.
  */
 
 /** All available character sprite names (matches filenames without .png) */
@@ -20,23 +20,23 @@ export type CharacterName = (typeof ALL_CHARACTERS)[number];
 export const SCENARIO_CHARACTERS: Record<string, CharacterName[]> = {
   agent_town: [
     "Isabella_Rodriguez", "Klaus_Mueller", "Carlos_Gomez",
-    "Yuriko_Yamamoto", "Hailey_Johnson", "Rajiv_Patel",
+    "Yuriko_Yamamoto", "Hailey_Johnson",
   ],
   college_dorm: [
     "Eddy_Lin", "Abigail_Chen", "Ryan_Park",
-    "Mei_Lin", "Sam_Moore", "Tamara_Taylor",
+    "Mei_Lin", "Sam_Moore",
   ],
   startup_office: [
     "Adam_Smith", "Jennifer_Moore", "Giorgio_Rossi",
-    "Latoya_Williams", "Ayesha_Khan", "Francisco_Lopez",
+    "Latoya_Williams", "Ayesha_Khan",
   ],
   debate_club: [
     "Wolfgang_Schulz", "Carmen_Ortiz", "Arthur_Burton",
-    "Jane_Moreno", "Tom_Moreno", "Maria_Lopez",
+    "Jane_Moreno", "Tom_Moreno",
   ],
   dinner_table: [
     "John_Lin", "Maria_Lopez", "Klaus_Mueller",
-    "Isabella_Rodriguez", "Mei_Lin", "Tom_Moreno",
+    "Isabella_Rodriguez", "Mei_Lin",
   ],
 };
 
