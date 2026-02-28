@@ -36,6 +36,11 @@ export interface AgentAppearance {
   accessory: string | null;
 }
 
+export interface ScheduleItem {
+  activity: string;
+  duration: number;
+}
+
 export interface AgentState {
   id: string;
   name: string;
@@ -47,6 +52,13 @@ export interface AgentState {
   emotion: string;
   chatting_with: string | null;
   is_player_controlled: boolean;
+  current_schedule_item: string | null;
+  upcoming_schedule: ScheduleItem[];
+  daily_plan: string[];
+  movement_path: [number, number][];
+  facing_direction: "up" | "down" | "left" | "right";
+  action_emoji: string;
+  sprite_character: string;
 }
 
 export interface WorldState {
@@ -79,7 +91,7 @@ export interface TickUpdate {
 }
 
 export interface SimulationEvent {
-  type: "agent_action" | "agent_speech" | "chat_response";
+  type: "agent_action" | "agent_speech" | "chat_response" | "agent_reflection";
   agent_id: string;
   [key: string]: unknown;
 }

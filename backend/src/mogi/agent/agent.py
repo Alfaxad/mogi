@@ -81,7 +81,7 @@ class Agent:
             for obj in nearby_objects:
                 obj_zone = world.get_zone_at(obj.x, obj.y)
                 if obj_zone:
-                    self.spatial_memory.add_location(world.name, obj_zone.name, obj.name)
+                    self.spatial_memory.add_location(world.name, obj_zone.name, game_object=obj.name)
 
         # Sort by distance, take top N
         perceived.sort(key=lambda e: e["distance"])
@@ -128,6 +128,17 @@ class Agent:
 
     def to_client_state(self) -> dict:
         """Serialize agent state for WebSocket transmission."""
+        # Current scheduled activity
+        schedule = self.scratch.hourly_schedule
+        idx = self.scratch.current_schedule_index
+        current_schedule_item = schedule[idx][0] if schedule and idx < len(schedule) else None
+
+        # Upcoming schedule (next 3 items after current)
+        upcoming = []
+        for i in range(idx + 1, min(idx + 4, len(schedule))):
+            activity, duration = schedule[i]
+            upcoming.append({"activity": activity, "duration": duration})
+
         return {
             "id": self.name,
             "name": self.name,
@@ -139,4 +150,11 @@ class Agent:
             "emotion": self.scratch.curr_emotion,
             "chatting_with": self.scratch.chatting_with,
             "is_player_controlled": self.config.is_player_controlled,
+            "current_schedule_item": current_schedule_item,
+            "upcoming_schedule": upcoming,
+            "daily_plan": self.scratch.daily_plan[:5],  # Send first 5 items
+            "movement_path": [list(t) for t in self.scratch.curr_path[:5]],
+            "facing_direction": self.scratch.facing_direction,
+            "action_emoji": self.scratch.curr_emoji,
+            "sprite_character": self.config.sprite_character,
         }

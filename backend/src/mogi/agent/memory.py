@@ -36,6 +36,23 @@ class MemoryStream:
     Stores events, thoughts, and chat memories with poignancy scoring.
     """
 
+    # Retrieval scoring weights (Phase 8A)
+    recency_w: float = 1.0
+    relevance_w: float = 1.0
+    importance_w: float = 1.0
+
+    _STOPWORDS = {
+        "the", "a", "an", "is", "was", "are", "were", "been", "be", "have", "has", "had",
+        "do", "does", "did", "will", "would", "could", "should", "may", "might", "shall",
+        "can", "to", "of", "in", "for", "on", "with", "at", "by", "from", "as", "into",
+        "through", "during", "before", "after", "above", "below", "between", "out", "off",
+        "over", "under", "again", "further", "then", "once", "and", "but", "or", "nor",
+        "not", "so", "yet", "both", "each", "few", "more", "most", "other", "some", "such",
+        "no", "only", "own", "same", "than", "too", "very", "just", "about", "it", "its",
+        "he", "she", "his", "her", "they", "them", "their", "this", "that", "these", "those",
+        "i", "me", "my", "we", "us", "our", "you", "your",
+    }
+
     def __init__(self):
         self.events: list[MemoryNode] = []
         self.thoughts: list[MemoryNode] = []
@@ -43,6 +60,17 @@ class MemoryStream:
         self._all_nodes: dict[str, MemoryNode] = {}
         self.embedding_service = None  # Set externally for embedding-based retrieval
         self._embeddings: dict[str, list[float]] = {}  # node_id -> embedding vector
+        # Pending embeddings buffer (Phase 8B)
+        self._pending_embeddings: list[tuple[str, str]] = []  # (node_id, text)
+        # Keyword strength tracking (Phase 8C)
+        self.kw_strength_event: dict[str, int] = {}
+        self.kw_strength_thought: dict[str, int] = {}
+
+    def _extract_keywords(self, text: str) -> list[str]:
+        """Extract meaningful keywords from text (simple word splitting + stopword filter)."""
+        words = text.lower().split()
+        return [w.strip(".,!?;:'\"()") for w in words
+                if len(w) > 2 and w.strip(".,!?;:'\"()") not in self._STOPWORDS]
 
     def add_event(
         self,
@@ -64,6 +92,13 @@ class MemoryStream:
         )
         self.events.append(node)
         self._all_nodes[node.id] = node
+        # Auto-embed (Phase 8B)
+        self._pending_embeddings.append((node.id, description))
+        # Keyword strength tracking (Phase 8C)
+        extracted = self._extract_keywords(description)
+        node.keywords = extracted[:5]
+        for kw in extracted:
+            self.kw_strength_event[kw] = self.kw_strength_event.get(kw, 0) + 1
         return node
 
     def add_thought(
@@ -80,6 +115,13 @@ class MemoryStream:
         )
         self.thoughts.append(node)
         self._all_nodes[node.id] = node
+        # Auto-embed (Phase 8B)
+        self._pending_embeddings.append((node.id, description))
+        # Keyword strength tracking (Phase 8C)
+        extracted = self._extract_keywords(description)
+        node.keywords = extracted[:5]
+        for kw in extracted:
+            self.kw_strength_thought[kw] = self.kw_strength_thought.get(kw, 0) + 1
         return node
 
     def add_chat(
@@ -98,6 +140,13 @@ class MemoryStream:
         )
         self.chats.append(node)
         self._all_nodes[node.id] = node
+        # Auto-embed (Phase 8B)
+        self._pending_embeddings.append((node.id, description))
+        # Keyword extraction (Phase 8C) — tracked in event strengths
+        extracted = self._extract_keywords(description)
+        node.keywords = extracted[:5]
+        for kw in extracted:
+            self.kw_strength_event[kw] = self.kw_strength_event.get(kw, 0) + 1
         return node
 
     def get_recent(self, count: int = 10) -> list[MemoryNode]:
@@ -163,7 +212,10 @@ class MemoryStream:
         return dot / (norm_a * norm_b)
 
     async def retrieve(self, query: str, count: int = 5) -> list[MemoryNode]:
-        """Retrieve most relevant memories using recency x relevance x poignancy."""
+        """Retrieve most relevant memories using additive weighted scoring.
+
+        score = recency_w * recency * 0.5 + relevance_w * relevance * 3.0 + importance_w * importance * 2.0
+        """
         all_nodes = list(self._all_nodes.values())
         if not all_nodes:
             return []
@@ -181,18 +233,22 @@ class MemoryStream:
         scored = []
 
         for node in all_nodes:
-            # Recency: exponential decay (half-life of ~1 hour in game time)
-            age_seconds = max((now - node.created_at).total_seconds(), 1)
-            recency = math.exp(-0.0001 * age_seconds)
+            # Recency: exponential decay 0.99^age_hours, normalized to [0, 1]
+            age_hours = max((now - node.created_at).total_seconds() / 3600.0, 0)
+            recency = 0.99 ** age_hours
 
-            # Relevance: cosine similarity
+            # Relevance: cosine similarity (already in [0, 1] for normalized vectors)
             node_emb = self._embeddings.get(node.id, [])
             relevance = self._cosine_similarity(query_embedding, node_emb) if node_emb else 0.5
 
-            # Poignancy: normalized 0-1
-            poignancy = node.poignancy / 10.0
+            # Importance: poignancy normalized to [0, 1]
+            importance = node.poignancy / 10.0
 
-            score = recency * relevance * poignancy
+            score = (
+                self.recency_w * recency * 0.5
+                + self.relevance_w * relevance * 3.0
+                + self.importance_w * importance * 2.0
+            )
             scored.append((score, node))
 
         scored.sort(key=lambda x: x[0], reverse=True)
@@ -207,33 +263,93 @@ class MemoryStream:
             lines.append(f"[{time_str}] {m.description}")
         return "\n".join(lines)
 
+    async def flush_embeddings(self):
+        """Batch-embed all pending memories."""
+        if not self._pending_embeddings or not self.embedding_service:
+            return
+        pending = self._pending_embeddings[:]
+        self._pending_embeddings.clear()
+        try:
+            texts = [text for _, text in pending]
+            embeddings = await self.embedding_service.embed(texts)
+            for (node_id, _), embedding in zip(pending, embeddings):
+                self._embeddings[node_id] = embedding
+        except Exception:
+            pass  # Graceful degradation
+
+    def get_top_keywords(self, memory_type: str = "all", count: int = 10) -> list[tuple[str, int]]:
+        """Get top keywords by frequency."""
+        if memory_type == "event":
+            kws = self.kw_strength_event
+        elif memory_type == "thought":
+            kws = self.kw_strength_thought
+        else:
+            kws = {**self.kw_strength_event}
+            for k, v in self.kw_strength_thought.items():
+                kws[k] = kws.get(k, 0) + v
+        return sorted(kws.items(), key=lambda x: x[1], reverse=True)[:count]
+
 
 class SpatialMemory:
     """Hierarchical spatial memory — what the agent knows about the world.
 
-    Structure: World -> Sector (Zone) -> Objects
+    Structure: World -> Zone -> SubArea -> [Objects]  (3-tier)
     Agents only know about places they've visited.
     """
 
     def __init__(self):
-        self.tree: dict[str, dict[str, list[str]]] = {}
+        # 3-level: world -> zone -> sub_area -> [objects]
+        self.tree: dict[str, dict[str, dict[str, list[str]]]] = {}
 
-    def add_location(self, world: str, sector: str, obj: str | None = None):
-        """Record knowledge of a location."""
+    def add_location(
+        self,
+        world: str,
+        zone: str,
+        sub_area: str | None = None,
+        game_object: str | None = None,
+    ):
+        """Record knowledge of a location (3-tier: world/zone/sub_area/objects)."""
         if world not in self.tree:
             self.tree[world] = {}
-        if sector not in self.tree[world]:
-            self.tree[world][sector] = []
-        if obj and obj not in self.tree[world][sector]:
-            self.tree[world][sector].append(obj)
+        if zone not in self.tree[world]:
+            self.tree[world][zone] = {}
+        area = sub_area or "_default"
+        if area not in self.tree[world][zone]:
+            self.tree[world][zone][area] = []
+        if game_object and game_object not in self.tree[world][zone][area]:
+            self.tree[world][zone][area].append(game_object)
 
-    def get_known_sectors(self, world: str) -> list[str]:
-        """Get all sectors the agent knows about in a world."""
+    def get_known_zones(self, world: str) -> list[str]:
+        """Get all zones the agent knows about in a world."""
         return list(self.tree.get(world, {}).keys())
 
+    # Keep backward compat:
+    def get_known_sectors(self, world: str) -> list[str]:
+        """Get all sectors (zones) the agent knows about in a world."""
+        return self.get_known_zones(world)
+
+    def get_sub_areas(self, world: str, zone: str) -> list[str]:
+        """Get all sub-areas the agent knows about in a zone."""
+        areas = list(self.tree.get(world, {}).get(zone, {}).keys())
+        return [a for a in areas if a != "_default"]
+
+    def get_objects_in(
+        self, world: str, zone: str, sub_area: str | None = None
+    ) -> list[str]:
+        """Get objects in a zone or specific sub-area."""
+        zone_data = self.tree.get(world, {}).get(zone, {})
+        if sub_area:
+            return zone_data.get(sub_area, [])
+        # Return all objects across all sub-areas
+        all_objects: list[str] = []
+        for objects in zone_data.values():
+            all_objects.extend(objects)
+        return all_objects
+
+    # Keep backward compat:
     def get_known_objects(self, world: str, sector: str) -> list[str]:
-        """Get all objects the agent knows about in a sector."""
-        return self.tree.get(world, {}).get(sector, [])
+        """Get all objects the agent knows about in a sector/zone."""
+        return self.get_objects_in(world, sector)
 
     def knows_about(self, world: str, sector: str) -> bool:
         return sector in self.tree.get(world, {})
@@ -243,9 +359,15 @@ class SpatialMemory:
         if world not in self.tree:
             return "No known locations."
         lines = []
-        for sector, objects in self.tree[world].items():
-            obj_str = ", ".join(objects) if objects else "no notable objects"
-            lines.append(f"- {sector}: {obj_str}")
+        for zone, sub_areas in self.tree[world].items():
+            all_objects: list[str] = []
+            for area, objects in sub_areas.items():
+                if area != "_default" and objects:
+                    all_objects.extend([f"{obj} (in {area})" for obj in objects])
+                else:
+                    all_objects.extend(objects)
+            obj_str = ", ".join(all_objects) if all_objects else "no notable objects"
+            lines.append(f"- {zone}: {obj_str}")
         return "\n".join(lines)
 
 
@@ -280,3 +402,12 @@ class ScratchMemory(BaseModel):
     # Reflection tracking
     importance_trigger_max: int = 150
     importance_trigger_curr: int = 150
+
+    # Three-tier planning (Phase 8D)
+    current_subtasks: list[dict] = Field(default_factory=list)  # [{task, duration, location}]
+    current_subtask_index: int = 0
+    schedule_elapsed_minutes: int = 0
+
+    # Movement animation (Phase 10)
+    facing_direction: str = "down"  # "up"/"down"/"left"/"right"
+    curr_emoji: str = ""            # For pronunciatio display

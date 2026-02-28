@@ -33,3 +33,4 @@ class AgentConfig(BaseModel):
     is_player_controlled: bool = False
     daily_routine: str = ""  # Natural language description
     lifestyle: str = ""  # e.g., "goes to bed at 11pm, wakes at 7am"
+    sprite_character: str = ""  # Character sprite name (e.g. "Isabella_Rodriguez")

@@ -9,6 +9,12 @@ from __future__ import annotations
 import logging
 from typing import TYPE_CHECKING
 
+from mogi.agent.planner import (
+    generate_hourly_schedule,
+    advance_schedule,
+    get_current_activity,
+)
+from mogi.config import config as app_config
 from mogi.i18n.prompts import get_prompt
 from mogi.llm.base import LLMAdapter
 from mogi.world.pathfinding import find_path
@@ -47,12 +53,35 @@ async def run_cognitive_tick(
     # 3. PLAN -- Decide what to do
     if agent.needs_daily_plan:
         await _generate_daily_plan(agent, world, llm, locale)
+        # Generate hourly schedule from the daily plan (Phase 8D)
+        await generate_hourly_schedule(agent, world, llm, locale)
         agent.needs_daily_plan = False
+
+    # Advance schedule timer (Phase 8D)
+    schedule_advanced = advance_schedule(agent, app_config.simulation.game_minutes_per_tick)
+
+    # 3b. CONVERSATION DECISION -- Should agent talk to a nearby agent? (Phase 8E)
+    convo_target = None
+    nearby_agents_list = [p for p in perceived if p["type"] == "agent"]
+    if nearby_agents_list and not agent.scratch.chatting_with:
+        convo_target = await _should_initiate_conversation(
+            agent, nearby_agents_list, other_agents, world, llm, locale,
+        )
 
     action_result = await _decide_action(agent, world, perceived, llm, advisor_ctx=advisor_ctx, locale=locale)
 
     # 4. EXECUTE -- Carry out the decided action
     if action_result:
+        # If conversation decision says talk, bias the action
+        if convo_target and action_result.get("action") != "talk_to":
+            action_result = {
+                "action": "talk_to",
+                "target": convo_target,
+                "description": f"{agent.name} wants to chat with {convo_target}",
+                "emoji": "💬",
+                "inner_thought": f"I should talk to {convo_target}",
+            }
+
         execute_result = _execute_action(agent, world, action_result)
         actions.append(execute_result)
 
@@ -93,6 +122,17 @@ async def run_cognitive_tick(
             except Exception as e:
                 logger.error(f"Reflection error for {agent.config.name}: {e}")
 
+    # 7. DAY SUMMARY -- end-of-day journaling (Phase 8G)
+    hour = _parse_hour(world.time_string())
+    if hour >= 23:
+        try:
+            summary_action = await _run_day_summary(agent, world, llm, locale)
+            if summary_action:
+                actions.append(summary_action)
+            agent.needs_daily_plan = True  # Re-plan tomorrow
+        except Exception as e:
+            logger.error(f"Day summary error for {agent.config.name}: {e}")
+
     return {
         "agent_name": agent.name,
         "actions": actions,
@@ -123,7 +163,7 @@ async def _generate_daily_plan(agent: Agent, world: World, llm: LLMAdapter, loca
     )
 
     try:
-        result = await llm.generate_json(prompt=prompt, system=system)
+        result = await llm.generate_json_for_agent(agent.name, prompt=prompt, system=system)
         plan = result.get("plan", [])
         agent.scratch.daily_plan = plan if isinstance(plan, list) else []
         logger.info(f"{agent.name} daily plan: {agent.scratch.daily_plan[:3]}...")
@@ -158,9 +198,7 @@ async def _decide_action(
         f"{p['name']}" for p in perceived if p["type"] == "object"
     ) or "nothing notable"
 
-    current_plan = (
-        agent.scratch.daily_plan[0] if agent.scratch.daily_plan else "no specific plan"
-    )
+    current_plan = get_current_activity(agent)
 
     advisor_section = ""
     if advisor_ctx:
@@ -181,7 +219,7 @@ async def _decide_action(
     )
 
     try:
-        result = await llm.generate_json(prompt=prompt, system=system, temperature=0.8)
+        result = await llm.generate_json_for_agent(agent.name, prompt=prompt, system=system, temperature=0.8)
         return result
     except Exception as e:
         logger.error(f"Failed to decide action for {agent.name}: {e}")
@@ -198,6 +236,7 @@ def _execute_action(agent: Agent, world: World, action: dict) -> dict:
     agent.scratch.curr_action = action_type
     agent.scratch.curr_action_description = description
     agent.scratch.curr_emotion = action.get("inner_thought", "neutral")[:50]
+    agent.scratch.curr_emoji = emoji
 
     if action_type == "move_to":
         # Find target location from world objects
@@ -205,13 +244,26 @@ def _execute_action(agent: Agent, world: World, action: dict) -> dict:
             if target.lower() in obj.name.lower():
                 path = find_path(world, agent.scratch.curr_location, (obj.x, obj.y))
                 if path and len(path) > 0:
+                    # Store full path for frontend animation
+                    agent.scratch.curr_path = list(path)
                     # Move one step along the path
-                    agent.update_location(path[0])
+                    next_tile = path[0]
+                    # Update facing direction based on movement delta
+                    dx = next_tile[0] - agent.scratch.curr_location[0]
+                    dy = next_tile[1] - agent.scratch.curr_location[1]
+                    if abs(dx) >= abs(dy):
+                        agent.scratch.facing_direction = "right" if dx > 0 else "left"
+                    elif dy != 0:
+                        agent.scratch.facing_direction = "down" if dy > 0 else "up"
+                    agent.update_location(next_tile)
+                    # Consume first step from path
+                    agent.scratch.curr_path = list(path[1:])
                 break
 
     return {
         "type": "agent_action",
         "agent_id": agent.name,
+        "agent_name": agent.name,
         "action": action_type,
         "target": target,
         "description": description,
@@ -236,7 +288,7 @@ async def _handle_advisor_message(agent: Agent, llm: LLMAdapter, locale: str = "
     )
 
     try:
-        result = await llm.generate_json(prompt=prompt, system=system)
+        result = await llm.generate_json_for_agent(agent.name, prompt=prompt, system=system)
         return {
             "type": "chat_response",
             "agent_id": agent.name,
@@ -293,7 +345,7 @@ async def _run_conversation_turn(
     )
 
     try:
-        result = await llm.generate_json(prompt=prompt, system=system)
+        result = await llm.generate_json_for_agent(agent.name, prompt=prompt, system=system)
         utterance = result.get("utterance", "...")
 
         # Update chat history for both agents
@@ -331,7 +383,8 @@ async def _run_reflection(agent: Agent, llm: LLMAdapter, locale: str = "en") -> 
     memories_text = "\n".join(f"- {node.description}" for node in recent)
 
     # Step 1: Identify focal points
-    focal_result = await llm.generate_json(
+    focal_result = await llm.generate_json_for_agent(
+        agent.config.name,
         prompt=get_prompt("focal_point", locale).format(memories=memories_text),
         temperature=0.5,
     )
@@ -348,7 +401,8 @@ async def _run_reflection(agent: Agent, llm: LLMAdapter, locale: str = "en") -> 
         related_text = "\n".join(f"- {node.description}" for node in related)
 
         # Step 3: Generate reflection
-        reflection_result = await llm.generate_json(
+        reflection_result = await llm.generate_json_for_agent(
+            agent.config.name,
             prompt=get_prompt("reflection", locale).format(
                 name=agent.config.name,
                 focal_point=focal_point,
@@ -415,7 +469,8 @@ async def _run_conversation_sequence(
         context = f"They are at {zone.name if zone else 'an unknown location'}"
 
         try:
-            result = await llm.generate_json(
+            result = await llm.generate_json_for_agent(
+                speaker.config.name,
                 prompt=get_prompt("conversation", locale).format(
                     name=speaker.config.name,
                     other_name=listener.config.name,
@@ -457,7 +512,8 @@ async def _run_conversation_sequence(
             f"{e['agent_id']}: {e['text']}" for e in speech_events
         )
         try:
-            summary = await llm.generate_json(
+            summary = await llm.generate_json_for_agent(
+                agent.config.name,
                 prompt=get_prompt("conversation_summary", locale).format(
                     agent_name=agent.config.name,
                     partner_name=partner.config.name,
@@ -486,3 +542,140 @@ async def _run_conversation_sequence(
     partner.end_conversation()
 
     return speech_events
+
+
+def _parse_hour(time_string: str) -> int:
+    """Parse hour from time string like '7:00 AM' or '11:30 PM'."""
+    try:
+        parts = time_string.strip().upper().split()
+        hour_part = parts[0].split(":")[0]
+        hour = int(hour_part)
+        if len(parts) > 1:
+            if parts[1] == "PM" and hour != 12:
+                hour += 12
+            elif parts[1] == "AM" and hour == 12:
+                hour = 0
+        return hour
+    except (ValueError, IndexError):
+        return 12  # Default to midday
+
+
+async def _should_initiate_conversation(
+    agent: Agent,
+    nearby_agents: list[dict],
+    other_agents: dict[str, Agent],
+    world: World,
+    llm: LLMAdapter,
+    locale: str = "en",
+) -> str | None:
+    """Decide if agent should start a conversation with a nearby agent.
+
+    Returns the name of the agent to talk to, or None.
+    """
+    if not nearby_agents or agent.scratch.chatting_with:
+        return None
+
+    # Pick the closest agent to evaluate
+    closest = nearby_agents[0]
+    partner_name = closest["name"]
+    partner = other_agents.get(partner_name)
+    if not partner:
+        return None
+
+    system = _system_prompt(agent, locale)
+
+    # Get relationship context
+    memories_about = agent.memory.get_about_agent(partner_name)
+    relationship_str = (
+        "; ".join(m.description for m in memories_about[:3])
+        if memories_about
+        else "No prior interactions"
+    )
+
+    zone = world.get_zone_at(*agent.scratch.curr_location)
+    location_name = zone.name if zone else "unknown area"
+
+    prompt = get_prompt("decide_to_talk", locale).format(
+        name=agent.name,
+        other_name=partner_name,
+        traits=", ".join(agent.config.personality.traits),
+        current_action=agent.scratch.curr_action_description or "nothing in particular",
+        other_action=closest.get("action", "standing around"),
+        location=location_name,
+        relationship_context=relationship_str,
+        current_plan=get_current_activity(agent),
+    )
+
+    try:
+        result = await llm.generate_json_for_agent(
+            agent.name,
+            prompt=prompt,
+            system=system,
+            temperature=0.6,
+        )
+        should_talk = result.get("should_talk", False)
+        if should_talk:
+            reason = result.get("reason", "")
+            logger.info(f"{agent.name} decides to talk to {partner_name}: {reason}")
+            return partner_name
+    except Exception as e:
+        logger.error(f"Conversation decision error for {agent.name}: {e}")
+
+    return None
+
+
+async def _run_day_summary(
+    agent: Agent,
+    world: World,
+    llm: LLMAdapter,
+    locale: str = "en",
+) -> dict | None:
+    """Generate end-of-day summary and store as high-importance thought."""
+    recent = agent.memory.get_recent(30)
+    if len(recent) < 3:
+        return None  # Not enough memories for a meaningful summary
+
+    day_events = "\n".join(f"- {node.description}" for node in recent)
+
+    system = _system_prompt(agent, locale)
+    prompt = get_prompt("day_summary", locale).format(
+        name=agent.name,
+        day_events=day_events,
+    )
+
+    try:
+        result = await llm.generate_json_for_agent(
+            agent.name,
+            prompt=prompt,
+            system=system,
+            temperature=0.5,
+        )
+
+        moments = result.get("memorable_moments", [])
+        feeling = result.get("overall_feeling", "It was an ordinary day.")
+        intentions = result.get("tomorrow_intentions", "")
+        importance = result.get("importance", 7)
+
+        summary_text = (
+            f"End of day reflection: {feeling}. "
+            f"Memorable: {', '.join(moments[:3])}."
+        )
+        if intentions:
+            summary_text += f" Tomorrow: {intentions}."
+
+        # Store as high-importance thought
+        agent.memory.add_thought(
+            description=summary_text,
+            poignancy=min(importance, 10),
+        )
+
+        logger.info(f"{agent.name} day summary: {feeling}")
+
+        return {
+            "type": "agent_reflection",
+            "agent_id": agent.name,
+            "reflection": summary_text,
+        }
+    except Exception as e:
+        logger.error(f"Day summary error for {agent.name}: {e}")
+        return None
