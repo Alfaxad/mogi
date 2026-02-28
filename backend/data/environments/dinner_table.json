@@ -1,0 +1,193 @@
+{
+  "id": "dinner_table",
+  "name": "Dinner Table",
+  "grid_width": 20,
+  "grid_height": 20,
+  "time_hour": 19,
+  "time_minute": 0,
+  "day": 1,
+  "weather": "clear",
+
+  "water": [],
+
+  "roads": [
+    {"x": 9, "y": 0, "w": 2, "h": 20},
+    {"x": 0, "y": 9, "w": 20, "h": 2}
+  ],
+
+  "zones": [
+    {
+      "id": "dining_room",
+      "name": "Dining Room",
+      "description": "An elegantly set dining room with a long table, candles, and fine china. The centerpiece of the evening.",
+      "tile_rect": {"x": 5, "y": 5, "w": 10, "h": 10},
+      "tile_type": "floor"
+    },
+    {
+      "id": "kitchen",
+      "name": "Kitchen",
+      "description": "A warm kitchen with the aroma of a home-cooked meal. Pots simmer on the stove.",
+      "tile_rect": {"x": 1, "y": 1, "w": 7, "h": 4},
+      "tile_type": "floor"
+    },
+    {
+      "id": "living_room",
+      "name": "Living Room",
+      "description": "A cozy living room with a fireplace, bookshelves, and comfortable armchairs for after-dinner conversation.",
+      "tile_rect": {"x": 12, "y": 1, "w": 7, "h": 4},
+      "tile_type": "floor"
+    },
+    {
+      "id": "balcony",
+      "name": "Balcony",
+      "description": "A small balcony overlooking the city lights. Perfect for private conversations or a breath of fresh air.",
+      "tile_rect": {"x": 14, "y": 15, "w": 5, "h": 4},
+      "tile_type": "grass"
+    },
+    {
+      "id": "hallway",
+      "name": "Hallway",
+      "description": "A narrow hallway connecting the rooms. Family photos line the walls.",
+      "tile_rect": {"x": 1, "y": 15, "w": 5, "h": 4},
+      "tile_type": "floor"
+    }
+  ],
+
+  "objects": [
+    {
+      "id": "dining_table",
+      "name": "Dining Table",
+      "description": "A long oak dining table set for six with candles, wine glasses, and place settings.",
+      "x": 9,
+      "y": 9,
+      "zone_id": "dining_room",
+      "actions": ["sit_at", "eat", "toast", "talk"]
+    },
+    {
+      "id": "head_chair",
+      "name": "Head Chair",
+      "description": "The chair at the head of the table, reserved for the host.",
+      "x": 9,
+      "y": 6,
+      "zone_id": "dining_room",
+      "actions": ["sit", "stand"]
+    },
+    {
+      "id": "wine_cabinet",
+      "name": "Wine Cabinet",
+      "description": "A glass-fronted cabinet displaying an impressive wine collection.",
+      "x": 6,
+      "y": 6,
+      "zone_id": "dining_room",
+      "actions": ["browse", "select_wine", "pour"]
+    },
+    {
+      "id": "candelabra",
+      "name": "Candelabra",
+      "description": "An ornate silver candelabra casting warm, flickering light across the table.",
+      "x": 10,
+      "y": 8,
+      "zone_id": "dining_room",
+      "actions": ["admire", "light", "adjust"]
+    },
+    {
+      "id": "serving_cart",
+      "name": "Serving Cart",
+      "description": "A wheeled cart holding the courses to be served throughout the evening.",
+      "x": 13,
+      "y": 7,
+      "zone_id": "dining_room",
+      "actions": ["serve", "inspect", "wheel_over"]
+    },
+    {
+      "id": "stove",
+      "name": "Stove",
+      "description": "A gas stove with pots simmering. The final course is still being prepared.",
+      "x": 3,
+      "y": 2,
+      "zone_id": "kitchen",
+      "actions": ["cook", "stir", "taste", "check"]
+    },
+    {
+      "id": "kitchen_counter",
+      "name": "Kitchen Counter",
+      "description": "A marble countertop covered with ingredients, cutting boards, and recipe notes.",
+      "x": 5,
+      "y": 3,
+      "zone_id": "kitchen",
+      "actions": ["prepare", "chop", "plate"]
+    },
+    {
+      "id": "fridge",
+      "name": "Refrigerator",
+      "description": "A large fridge holding dessert, drinks, and leftovers from prep work.",
+      "x": 2,
+      "y": 1,
+      "zone_id": "kitchen",
+      "actions": ["open", "get_drink", "check_dessert"]
+    },
+    {
+      "id": "fireplace",
+      "name": "Fireplace",
+      "description": "A crackling fireplace with a warm glow, surrounded by family photos on the mantel.",
+      "x": 15,
+      "y": 2,
+      "zone_id": "living_room",
+      "actions": ["warm_up", "stare_into", "adjust_logs"]
+    },
+    {
+      "id": "bookshelf",
+      "name": "Bookshelf",
+      "description": "Floor-to-ceiling bookshelves filled with novels, photo albums, and curiosities.",
+      "x": 17,
+      "y": 2,
+      "zone_id": "living_room",
+      "actions": ["browse", "pick_book", "read"]
+    },
+    {
+      "id": "armchair",
+      "name": "Armchair",
+      "description": "A deep, comfortable armchair perfect for post-dinner drinks and conversation.",
+      "x": 14,
+      "y": 4,
+      "zone_id": "living_room",
+      "actions": ["sit", "relax", "nap"]
+    },
+    {
+      "id": "balcony_railing",
+      "name": "Balcony Railing",
+      "description": "The railing of the balcony, overlooking twinkling city lights below.",
+      "x": 16,
+      "y": 17,
+      "zone_id": "balcony",
+      "actions": ["lean_on", "gaze", "confide"]
+    },
+    {
+      "id": "balcony_chairs",
+      "name": "Balcony Chairs",
+      "description": "Two wicker chairs with cushions, set up for intimate conversation.",
+      "x": 15,
+      "y": 16,
+      "zone_id": "balcony",
+      "actions": ["sit", "talk", "stargaze"]
+    },
+    {
+      "id": "coat_rack",
+      "name": "Coat Rack",
+      "description": "A wooden coat rack near the entrance, holding everyone's coats and bags.",
+      "x": 2,
+      "y": 16,
+      "zone_id": "hallway",
+      "actions": ["hang_coat", "check_pockets", "grab_coat"]
+    },
+    {
+      "id": "family_photos",
+      "name": "Family Photos",
+      "description": "A gallery wall of framed photos spanning decades of family memories.",
+      "x": 4,
+      "y": 17,
+      "zone_id": "hallway",
+      "actions": ["look_at", "point_out", "reminisce"]
+    }
+  ]
+}

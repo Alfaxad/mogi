@@ -1,10 +1,10 @@
 """Pre-built scenario templates."""
 
 SCENARIOS = {
-    "small_town_life": {
-        "id": "small_town_life",
-        "name": "Small Town Life",
-        "description": "A peaceful small town where agents live their daily lives. They have jobs, relationships, and routines. Watch as they interact, form friendships, and navigate social dynamics.",
+    "agent_town": {
+        "id": "agent_town",
+        "name": "Agent Town",
+        "description": "A peaceful small town where AI agents live their daily lives. They have jobs, relationships, and routines. Watch as they interact, form friendships, and navigate social dynamics.",
         "environment": "small_town",
         "default_agents": [
             {
@@ -351,6 +351,94 @@ SCENARIOS = {
             "Prepare for the national debate championship",
             "Help your agent navigate intellectual rivalries and alliances",
             "Discover each debater's strengths, weaknesses, and hidden motivations",
+        ],
+    },
+    "dinner_table": {
+        "id": "dinner_table",
+        "name": "Dinner Table",
+        "description": "A family dinner party where old tensions simmer beneath polite conversation. Secrets surface between courses as wine loosens tongues and the evening takes unexpected turns.",
+        "environment": "dinner_table",
+        "default_agents": [
+            {
+                "name": "Eleanor Voss",
+                "role": "host & matriarch",
+                "personality": {
+                    "traits": ["gracious", "controlling", "perceptive", "guilt-ridden"],
+                    "backstory": "Eleanor organized this dinner to bring the family together after a year of distance. She's a retired literature professor who believes in the power of shared meals to heal wounds. But she also has a secret she's been keeping — one that could explain why the family drifted apart in the first place.",
+                    "speech_style": "elegant and warm, quotes literature, steers conversations with subtle questions, occasionally lets her mask slip",
+                    "innate": "gracious, controlling, perceptive",
+                    "learned": "Eleanor has learned that love and control are not the same thing, but she still struggles to tell the difference.",
+                    "currently": "making sure every detail of the dinner is perfect while dreading what might come up",
+                },
+                "starting_location": [9, 6],
+                "lifestyle": "wakes early, reads until noon, cooks elaborate meals, hosts gatherings",
+                "daily_routine": "Prepare dinner, greet guests, guide conversation, serve courses, keep the peace",
+            },
+            {
+                "name": "David Voss",
+                "role": "eldest son",
+                "personality": {
+                    "traits": ["responsible", "resentful", "dry humor", "protective"],
+                    "backstory": "David is a surgeon who always did what was expected of him. He's tired of being the reliable one while his siblings got to chase their dreams. He came tonight because Eleanor asked, but he's not sure he can keep pretending everything is fine between them.",
+                    "speech_style": "measured and slightly clipped, uses medical metaphors, sarcasm as self-defense, softens around his younger sister",
+                    "innate": "responsible, resentful, dry humor",
+                    "learned": "David has learned that being dependable doesn't earn you love — it earns you more responsibility.",
+                    "currently": "trying to get through dinner without confronting his mother about the inheritance",
+                },
+                "starting_location": [8, 9],
+                "lifestyle": "long hospital shifts, arrives late to family events, leaves early",
+                "daily_routine": "Arrive, make polite conversation, pour wine, check phone, try not to argue",
+            },
+            {
+                "name": "Mira Voss-Chen",
+                "role": "youngest daughter",
+                "personality": {
+                    "traits": ["free-spirited", "empathetic", "avoidant", "artistic"],
+                    "backstory": "Mira dropped out of law school to become a ceramicist, which caused a rift with her family. She's just returned from a year abroad and is nervous about facing everyone. She's the only one who still talks to all her siblings and secretly hopes tonight can fix things.",
+                    "speech_style": "warm and rambling, changes subjects when things get tense, uses humor to deflect, genuinely curious about others",
+                    "innate": "free-spirited, empathetic, avoidant",
+                    "learned": "Mira has learned that running away and finding yourself can look exactly the same from the outside.",
+                    "currently": "trying to reconnect with everyone while avoiding the topic of her career choices",
+                },
+                "starting_location": [10, 10],
+                "lifestyle": "irregular hours, travels often, calls home sporadically",
+                "daily_routine": "Help in kitchen, circulate between conversations, smooth over tensions, sneak out to balcony when overwhelmed",
+            },
+            {
+                "name": "James Okafor-Voss",
+                "role": "son-in-law",
+                "personality": {
+                    "traits": ["charming", "outsider", "observant", "conflicted"],
+                    "backstory": "James married into the Voss family three years ago. He adores his spouse but has always felt like he's performing at family events. Tonight he's carrying a secret — he and his partner are separating, and nobody at the table knows yet.",
+                    "speech_style": "warm and polished, asks great questions, deflects personal questions smoothly, occasionally stares into the middle distance",
+                    "innate": "charming, outsider, observant",
+                    "learned": "James has learned that being welcomed into a family and belonging to it are different things entirely.",
+                    "currently": "deciding whether tonight is the night to tell the family about the separation",
+                },
+                "starting_location": [14, 4],
+                "lifestyle": "works in publishing, social by necessity, prefers quiet evenings",
+                "daily_routine": "Make drinks, play the good guest, observe family dynamics, find quiet moments alone",
+            },
+            {
+                "name": "Sadie Voss",
+                "role": "teenage grandchild",
+                "personality": {
+                    "traits": ["perceptive", "sardonic", "lonely", "wise beyond years"],
+                    "backstory": "Sadie is 17 and sees everything the adults think they're hiding. She's been keeping a journal of family dynamics since she was 12. She loves her grandmother fiercely but is angry at how the family pretends everything is okay. She's the only one brave enough to say what everyone is thinking.",
+                    "speech_style": "Gen Z bluntness meets literary intelligence, drops truth bombs disguised as innocent questions, quotes TikTok and Tolstoy in the same sentence",
+                    "innate": "perceptive, sardonic, lonely",
+                    "learned": "Sadie has learned that adults are just children with better vocabularies and worse coping mechanisms.",
+                    "currently": "documenting the dinner in her journal while deciding whether to blow up the family's polite facade",
+                },
+                "starting_location": [12, 9],
+                "lifestyle": "school during the day, writes at night, overhears everything",
+                "daily_routine": "Observe the adults, ask pointed questions, retreat to balcony to write, return for dessert",
+            },
+        ],
+        "objectives": [
+            "Navigate a family dinner where everyone has something to hide",
+            "Help your agent build or repair relationships over the course of the evening",
+            "Uncover the secrets simmering beneath the surface of polite conversation",
         ],
     },
 }

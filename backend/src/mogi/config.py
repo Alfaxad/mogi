@@ -1,8 +1,14 @@
 """Mogi backend configuration."""
 
 import os
+from pathlib import Path
 
+from dotenv import load_dotenv
 from pydantic import BaseModel
+
+# Load .env from backend directory (or project root)
+_env_path = Path(__file__).resolve().parent.parent.parent / ".env"
+load_dotenv(_env_path, override=False)
 
 
 class ServerConfig(BaseModel):
