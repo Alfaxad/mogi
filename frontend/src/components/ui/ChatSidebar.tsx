@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
+import Image from "next/image";
 import { useSimulation } from "@/context/SimulationContext";
 import { useTranslation } from "@/i18n/useTranslation";
+import { getProfilePath } from "@/components/game/characterMap";
 
 interface ChatMessage {
   id: string;
@@ -74,17 +76,33 @@ export default function ChatSidebar() {
     <div className="w-80 bg-sidebar border-l border-sidebar-border flex flex-col h-full">
       {/* Agent status */}
       <div className="p-3 border-b border-border deco-border">
-        <h3 className="text-sm font-semibold text-sidebar-foreground">
-          {agent ? `${agent.name} — ${agent.role}` : t("chat.noAgent")}
-        </h3>
-        {agent && (
-          <div className="mt-1 text-xs text-muted-foreground">
-            <p>{agent.action_description || t("agent.idle")}</p>
-            <p className="text-muted-foreground/60">
-              {t("agent.emotion")}: {agent.emotion || t("agent.neutral")}
-            </p>
+        <div className="flex items-center gap-2">
+          {agent?.sprite_character && (
+            <div className="w-8 h-[42px] rounded overflow-hidden border border-border/50 bg-black/20 shrink-0">
+              <Image
+                src={getProfilePath(agent.sprite_character)}
+                alt={agent.name}
+                width={32}
+                height={42}
+                className="w-full h-full object-cover"
+                style={{ imageRendering: "pixelated" }}
+              />
+            </div>
+          )}
+          <div className="min-w-0">
+            <h3 className="text-sm font-semibold text-sidebar-foreground truncate">
+              {agent ? `${agent.name} — ${agent.role}` : t("chat.noAgent")}
+            </h3>
+            {agent && (
+              <div className="text-xs text-muted-foreground">
+                <p className="truncate">{agent.action_description || t("agent.idle")}</p>
+                <p className="text-muted-foreground/60">
+                  {t("agent.emotion")}: {agent.emotion || t("agent.neutral")}
+                </p>
+              </div>
+            )}
           </div>
-        )}
+        </div>
       </div>
 
       {/* Messages */}
@@ -97,10 +115,23 @@ export default function ChatSidebar() {
         {messages.map((msg) => (
           <div
             key={msg.id}
-            className={`flex ${msg.sender === "human" ? "justify-end" : "justify-start"}`}
+            className={`flex ${msg.sender === "human" ? "justify-end" : "justify-start"} gap-1.5`}
           >
+            {/* Agent profile thumbnail */}
+            {msg.sender === "agent" && agent?.sprite_character && (
+              <div className="w-7 h-[36px] rounded overflow-hidden border border-border/30 bg-black/20 shrink-0 mt-0.5">
+                <Image
+                  src={getProfilePath(agent.sprite_character)}
+                  alt={agent.name}
+                  width={28}
+                  height={36}
+                  className="w-full h-full object-cover"
+                  style={{ imageRendering: "pixelated" }}
+                />
+              </div>
+            )}
             <div
-              className={`max-w-[80%] rounded-lg px-3 py-2 text-sm ${
+              className={`max-w-[75%] rounded-lg px-3 py-2 text-sm ${
                 msg.sender === "human"
                   ? "bg-primary text-primary-foreground"
                   : "bg-secondary text-secondary-foreground"
