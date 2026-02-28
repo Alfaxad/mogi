@@ -13,7 +13,7 @@
  * Note: frames 003 and idle share coords with frame 001 (0-1-2-1 cycle).
  */
 
-import { loadImageAsync, getCachedImage } from "./imageLoader";
+import { loadImage, getCachedImage } from "./imageLoader";
 
 interface AtlasFrame {
   x: number;
@@ -22,7 +22,9 @@ interface AtlasFrame {
   h: number;
 }
 
-// Exact frame coordinates from atlas.json
+// Exact frame coordinates from atlas.json.
+// Each character's 96×128 PNG is an individual sprite sheet with 3 cols × 4 rows of 32×32 frames.
+// These coordinates are applied to EACH character's PNG individually.
 const ATLAS_FRAMES: Record<string, AtlasFrame> = {
   // Down walk + idle (row 0, y=0)
   "down-walk.000":    { x: 0,  y: 0,  w: 32, h: 32 },
@@ -55,16 +57,21 @@ const ATLAS_FRAMES: Record<string, AtlasFrame> = {
 
 export type Direction = "up" | "down" | "left" | "right";
 
-const ATLAS_PATH = "/assets/characters/atlas.png";
-let atlasLoading = false;
+/** Path to a character's individual sprite sheet (96×128 PNG with walk frames) */
+function getSpritePath(characterName: string): string {
+  return `/assets/characters/sprites/${characterName}.png`;
+}
 
-/** Pre-load the atlas image */
-export function initAtlas(): void {
-  if (!atlasLoading) {
-    atlasLoading = true;
-    loadImageAsync(ATLAS_PATH).catch(() => {
-      atlasLoading = false;
-    });
+/**
+ * Pre-load sprite sheets for a list of character names.
+ * Call once when the simulation starts. Uses lazy-load internally:
+ * images that aren't cached yet will begin loading in the background.
+ */
+export function initCharacterSprites(characterNames: string[]): void {
+  for (const name of characterNames) {
+    if (name) {
+      loadImage(getSpritePath(name));
+    }
   }
 }
 
@@ -92,27 +99,46 @@ export function getIdleFrame(direction: Direction): string {
 }
 
 /**
- * Draw a character sprite from the atlas onto the canvas.
+ * Draw a character sprite from their individual sprite sheet onto the canvas.
+ *
+ * Each character has their own 96×128 PNG with 3×4 grid of 32×32 walk frames.
+ * The atlas.json frame coordinates are applied per-character.
  *
  * @param ctx - Canvas rendering context
+ * @param characterName - Sprite character name (e.g. "Isabella_Rodriguez")
  * @param frameKey - Atlas frame key (e.g. "down-walk.002")
  * @param screenX - Screen X (isometric center of tile)
  * @param screenY - Screen Y (isometric center of tile)
  * @param scale - Render scale (1.5 = 48px from 32px source)
- * @returns true if drawn, false if atlas not loaded
+ * @returns true if drawn, false if sprite sheet not loaded
  */
 export function drawCharacterSprite(
   ctx: CanvasRenderingContext2D,
+  characterName: string,
   frameKey: string,
   screenX: number,
   screenY: number,
   scale: number = 1.5,
 ): boolean {
-  const atlas = getCachedImage(ATLAS_PATH);
-  if (!atlas) return false;
+  if (!characterName) return false;
+
+  const spritePath = getSpritePath(characterName);
+
+  // Try to get cached image; triggers lazy load if not yet loaded
+  let spriteSheet = getCachedImage(spritePath);
+  if (!spriteSheet) {
+    // Kick off loading for next frame
+    loadImage(spritePath);
+    return false;
+  }
 
   const frame = ATLAS_FRAMES[frameKey];
   if (!frame) return false;
+
+  // Verify the sprite sheet is large enough for the requested frame
+  if (spriteSheet.width < frame.x + frame.w || spriteSheet.height < frame.y + frame.h) {
+    return false;
+  }
 
   const renderW = frame.w * scale;
   const renderH = frame.h * scale;
@@ -122,7 +148,7 @@ export function drawCharacterSprite(
   const drawY = screenY - renderH + 4 * scale;
 
   ctx.drawImage(
-    atlas,
+    spriteSheet,
     frame.x, frame.y, frame.w, frame.h,
     drawX, drawY, renderW, renderH,
   );

@@ -34,7 +34,7 @@ import {
 } from "./buildingSprites";
 import { onImageLoaded } from "./imageLoader";
 import { drawLightingOverlay, parseTimeToHour } from "./lighting";
-import { initAtlas, drawCharacterSprite, getWalkFrame, getIdleFrame } from "./spriteAtlas";
+import { initCharacterSprites, drawCharacterSprite, getWalkFrame, getIdleFrame } from "./spriteAtlas";
 import {
   type AgentAnimation,
   updateAnimations,
@@ -106,16 +106,25 @@ export default function IsometricCanvas({
     tickRef.current = tick;
   }, [tick]);
 
-  // Initialize building sprites and character atlas on mount
+  // Initialize building sprites on mount
   useEffect(() => {
     initBuildingSprites();
-    initAtlas();
     // Re-render when sprite images load
     const unsubscribe = onImageLoaded(() => {
       cameraDirtyRef.current = true;
     });
     return unsubscribe;
   }, []);
+
+  // Preload character sprite sheets when agents become available
+  useEffect(() => {
+    const characterNames = Object.values(agents)
+      .map((a) => a.sprite_character)
+      .filter(Boolean);
+    if (characterNames.length > 0) {
+      initCharacterSprites(characterNames);
+    }
+  }, [agents]);
 
   // Center camera on world when it loads
   useEffect(() => {
@@ -478,14 +487,17 @@ function renderEntities(
 
     // Determine sprite frame
     let spriteDrawn = false;
-    if (anim) {
-      const dir = anim.isWalking ? anim.direction : anim.lastDirection;
-      const frameKey = anim.isWalking
+    const characterName = agent.sprite_character;
+    if (characterName) {
+      const dir = anim
+        ? (anim.isWalking ? anim.direction : anim.lastDirection)
+        : "down";
+      const frameKey = anim?.isWalking
         ? getWalkFrame(dir, anim.walkFrameIndex)
         : getIdleFrame(dir);
 
-      // Try drawing atlas sprite
-      spriteDrawn = drawCharacterSprite(ctx, frameKey, sx, sy, 1.5 * camera.zoom);
+      // Try drawing per-character sprite sheet
+      spriteDrawn = drawCharacterSprite(ctx, characterName, frameKey, sx, sy, 1.5 * camera.zoom);
     }
 
     // Fallback to procedural drawing if atlas not loaded

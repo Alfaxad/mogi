@@ -8,6 +8,8 @@ import WorldHUD from "@/components/ui/WorldHUD";
 import AgentInfoPanel from "@/components/ui/AgentInfoPanel";
 import ScenarioSetup from "@/components/ui/ScenarioSetup";
 import SpeechBubble from "@/components/game/SpeechBubble";
+import EventLog from "@/components/ui/EventLog";
+import type { Camera } from "@/components/game/rendering";
 import type { RoomInfo, Locale } from "@/types/simulation";
 
 function GameContent() {
@@ -23,6 +25,15 @@ function GameContent() {
   } = useSimulation();
   const [mode, setMode] = useState<"setup" | "playing">("setup");
   const [selectedAgent, setSelectedAgent] = useState<string | null>(null);
+  const [cameraState, setCameraState] = useState<{ camera: Camera; w: number; h: number }>({
+    camera: { x: 0, y: 0, zoom: 1 },
+    w: 800,
+    h: 600,
+  });
+
+  const handleCameraChange = useCallback((camera: Camera, w: number, h: number) => {
+    setCameraState({ camera, w, h });
+  }, []);
 
   const handleStart = useCallback(
     (roomInfo: RoomInfo, playerAgent: string | null, locale: Locale) => {
@@ -55,6 +66,7 @@ function GameContent() {
           <IsometricCanvas
             onAgentClick={setSelectedAgent}
             selectedAgent={selectedAgent}
+            onCameraChange={handleCameraChange}
           />
 
           {/* Speech bubbles overlaid on canvas */}
@@ -80,6 +92,10 @@ function GameContent() {
             </p>
           </div>
         )}
+
+        {/* Event log overlay */}
+        <EventLog />
+
       </div>
       <ChatSidebar />
     </div>
