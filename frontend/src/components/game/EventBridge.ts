@@ -39,6 +39,8 @@ export interface EventMap {
   "focus-agent": { agentId: string };
   /** Keyboard capture toggle (disable Phaser keys when chat focused) */
   "keyboard-capture": { enabled: boolean };
+  /** Set the active scenario for coordinate mapping */
+  "set-scenario": { scenarioId: string };
 }
 
 type Handler<T> = (data: T) => void;

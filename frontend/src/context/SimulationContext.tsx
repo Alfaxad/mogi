@@ -109,6 +109,9 @@ export function SimulationProvider({
       setTick(state.tick);
       setTime(state.world.time);
       setDay(state.world.day);
+
+      // Tell Phaser which scenario is active for coordinate mapping
+      eventBridge.emit("set-scenario", { scenarioId: state.world.id });
     });
 
     ws.on("tick_update", (data) => {

@@ -10,6 +10,7 @@
  */
 import * as Phaser from "phaser";
 import { eventBridge } from "../EventBridge";
+import { getScenarioConfig, gridToPixel, type ScenarioMapConfig } from "../scenarioMaps";
 import type { AgentState } from "@/types/simulation";
 
 // ---------------------------------------------------------------------------
@@ -75,6 +76,9 @@ export class VilleScene extends Phaser.Scene {
 
   // --- Task 5: Movement ---
   private movementTargets = new Map<string, { x: number; y: number }>();
+
+  // --- Task 8: Scenario mapping ---
+  private scenarioConfig: ScenarioMapConfig | null = null;
 
   // Store EventBridge unsubscribe functions for cleanup
   private unsubscribers: Array<() => void> = [];
@@ -187,6 +191,15 @@ export class VilleScene extends Phaser.Scene {
       }),
       eventBridge.on("speech-event", (data) => {
         this.handleSpeechEvent(data);
+      }),
+      eventBridge.on("set-scenario", ({ scenarioId }) => {
+        this.scenarioConfig = getScenarioConfig(scenarioId);
+        // Move camera to scenario's starting position
+        this.cameraTarget.setPosition(
+          this.scenarioConfig.cameraStartX,
+          this.scenarioConfig.cameraStartY,
+        );
+        this.cameraTarget.body.setVelocity(0);
       }),
     );
 
@@ -384,18 +397,24 @@ export class VilleScene extends Phaser.Scene {
     day: number;
   }): void {
     for (const [agentId, agent] of Object.entries(data.agents)) {
-      const [tileX, tileY] = agent.location;
+      const [gridX, gridY] = agent.location;
       const characterName = agent.sprite_character;
+
+      // Transform backend grid coords → the_ville pixel coords
+      const config = this.scenarioConfig;
+      const [pixelX, pixelY] = config
+        ? gridToPixel(gridX, gridY, config)
+        : [gridX * this.TILE_WIDTH + this.TILE_WIDTH / 2, gridY * this.TILE_WIDTH + this.TILE_WIDTH];
 
       // Create persona on first encounter
       if (!this.personas.has(agentId)) {
+        const tileX = config ? config.originX + gridX : gridX;
+        const tileY = config ? config.originY + gridY : gridY;
         this.createPersona(agentId, characterName, tileX, tileY);
       }
 
       // Set pixel-level movement target
-      const targetX = tileX * this.TILE_WIDTH + this.TILE_WIDTH / 2;
-      const targetY = tileY * this.TILE_WIDTH + this.TILE_WIDTH;
-      this.movementTargets.set(agentId, { x: targetX, y: targetY });
+      this.movementTargets.set(agentId, { x: pixelX, y: pixelY });
 
       // Update pronunciatio with initials + emoji
       const persona = this.personas.get(agentId);
