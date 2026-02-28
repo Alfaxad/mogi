@@ -10,6 +10,7 @@ import React, {
 } from "react";
 import { WebSocketManager } from "@/lib/websocket";
 import { AudioManager } from "@/lib/audio";
+import { eventBridge } from "@/components/game/EventBridge";
 import type {
   WorldState,
   AgentState,
@@ -118,12 +119,28 @@ export function SimulationProvider({
       setDay(update.day);
       setEvents((prev) => [...prev.slice(-50), ...update.events]);
 
+      // Emit tick data to Phaser via EventBridge
+      eventBridge.emit("tick-update", {
+        agents: update.agents,
+        tick: update.tick,
+        time: update.time,
+        day: update.day,
+      });
+
       // Process speech events for bubbles
       for (const event of update.events) {
         if (event.type === "agent_speech") {
           const agentName = (event.agent_name as string) || event.agent_id;
           const text = (event.speech as string) || "";
           const audioBase64 = event.audio_base64 as string | undefined;
+
+          // Emit speech event to Phaser
+          eventBridge.emit("speech-event", {
+            agentId: event.agent_id,
+            agentName,
+            text,
+            emotion: (event.emotion as string) || "",
+          });
 
           // Create speech bubble
           const bubbleId = `${Date.now()}-${agentName}`;

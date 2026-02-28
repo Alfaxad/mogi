@@ -2,14 +2,12 @@
 
 import React, { useState, useCallback } from "react";
 import { SimulationProvider, useSimulation } from "@/context/SimulationContext";
-import IsometricCanvas from "@/components/game/IsometricCanvas";
+import PhaserGame from "@/components/game/PhaserGame";
 import ChatSidebar from "@/components/ui/ChatSidebar";
 import WorldHUD from "@/components/ui/WorldHUD";
 import AgentInfoPanel from "@/components/ui/AgentInfoPanel";
 import ScenarioSetup from "@/components/ui/ScenarioSetup";
-import SpeechBubble from "@/components/game/SpeechBubble";
 import EventLog from "@/components/ui/EventLog";
-import type { Camera } from "@/components/game/rendering";
 import type { RoomInfo, Locale } from "@/types/simulation";
 
 function GameContent() {
@@ -19,21 +17,11 @@ function GameContent() {
     setPlayerAgent,
     setLocale,
     setGameMode,
-    speechBubbles,
     gameMode,
     roomCode,
   } = useSimulation();
   const [mode, setMode] = useState<"setup" | "playing">("setup");
   const [selectedAgent, setSelectedAgent] = useState<string | null>(null);
-  const [cameraState, setCameraState] = useState<{ camera: Camera; w: number; h: number }>({
-    camera: { x: 0, y: 0, zoom: 1 },
-    w: 800,
-    h: 600,
-  });
-
-  const handleCameraChange = useCallback((camera: Camera, w: number, h: number) => {
-    setCameraState({ camera, w, h });
-  }, []);
 
   const handleStart = useCallback(
     (roomInfo: RoomInfo, playerAgent: string | null, locale: Locale) => {
@@ -43,8 +31,6 @@ function GameContent() {
         setPlayerAgent(playerAgent);
       }
 
-      // WebSocket room code is already set by createRoom/joinRoom in context
-      // but if not, set it now via the websocket manager
       connect();
       setTimeout(() => {
         startSimulation();
@@ -63,16 +49,10 @@ function GameContent() {
       <div className="flex-1 relative">
         <WorldHUD />
         <div className="absolute inset-0 top-12">
-          <IsometricCanvas
+          <PhaserGame
             onAgentClick={setSelectedAgent}
             selectedAgent={selectedAgent}
-            onCameraChange={handleCameraChange}
           />
-
-          {/* Speech bubbles overlaid on canvas */}
-          {speechBubbles.map((bubble) => (
-            <SpeechBubble key={bubble.id} bubble={bubble} />
-          ))}
         </div>
         {selectedAgent && (
           <AgentInfoPanel

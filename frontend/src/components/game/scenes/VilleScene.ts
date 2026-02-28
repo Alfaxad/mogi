@@ -8,7 +8,7 @@
  *  5 — WebSocket-driven pixel-walking movement
  *  6 — Pronunciatio & speech bubbles
  */
-import Phaser from "phaser";
+import * as Phaser from "phaser";
 import { eventBridge } from "../EventBridge";
 import type { AgentState } from "@/types/simulation";
 
