@@ -35,6 +35,7 @@ mogi_image = (
     image=mogi_image,
     secrets=[modal.Secret.from_name("mogi-secrets")],
     scaledown_window=300,
+    min_containers=1,
 )
 @modal.concurrent(max_inputs=100)
 @modal.asgi_app()
