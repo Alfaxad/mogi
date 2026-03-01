@@ -34,9 +34,9 @@ mogi_image = (
 @app.function(
     image=mogi_image,
     secrets=[modal.Secret.from_name("mogi-secrets")],
-    allow_concurrent_inputs=100,
-    container_idle_timeout=300,
+    scaledown_window=300,
 )
+@modal.concurrent(max_inputs=100)
 @modal.asgi_app()
 def fastapi_app():
     import sys
