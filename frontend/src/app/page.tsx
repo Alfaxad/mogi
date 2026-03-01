@@ -9,13 +9,28 @@ import type { RoomInfo, Locale } from "@/types/simulation";
 function GameContent() {
   const {
     connect,
+    disconnect,
     connected,
     startSimulation,
+    stopSimulation,
     setLocale,
     setGameMode,
   } = useSimulation();
   const [mode, setMode] = useState<"setup" | "playing">("setup");
   const needsStart = useRef(false);
+
+  // Handle browser Back button — return to setup screen
+  useEffect(() => {
+    const handlePopState = (e: PopStateEvent) => {
+      if (!e.state || e.state.view !== "playing") {
+        stopSimulation();
+        disconnect();
+        setMode("setup");
+      }
+    };
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, [disconnect, stopSimulation]);
 
   // Start simulation once WebSocket is actually connected
   useEffect(() => {
@@ -33,6 +48,7 @@ function GameContent() {
       needsStart.current = true;
       connect();
       setMode("playing");
+      window.history.pushState({ view: "playing" }, "");
     },
     [connect, setLocale, setGameMode]
   );
