@@ -289,7 +289,7 @@ export default function ScenarioSetup({ onStart }: ScenarioSetupProps) {
                 onClick={() => setSelectedId(isSelected ? "" : scenario.id)}
                 className={`room-card w-full text-left ${isSelected ? "selected" : ""}`}
                 style={{
-                  padding: "10px 16px",
+                  padding: "8px 12px",
                   animationName: "slideUp",
                   animationDuration: "0.65s",
                   animationTimingFunction: "cubic-bezier(0.22,1,0.36,1)",
