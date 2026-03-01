@@ -5,6 +5,8 @@
 [![Live Demo](https://img.shields.io/badge/🎙️_Demo-mogi.nadhari.ai-blue?style=for-the-badge)](https://mogi.nadhari.ai)
 [![Writeup](https://img.shields.io/badge/📝_Writeup-nadhari.ai/mogi-green?style=for-the-badge)](https://nadhari.ai/mogi)
 
+### Canva Presentation: https://www.canva.com/design/DAHCmfh-wzE/qyDpIvYe-g0VgrA23qHw8A/view?utm_content=DAHCmfh-wzE&utm_campaign=designshare&utm_medium=link2&utm_source=uniquelinks&utlId=hd1d1178736 
+
 ---
 
 <img width="1323" height="930" alt="Screenshot 2026-03-01 at 10 24 48" src="https://github.com/user-attachments/assets/81bb96ce-5e16-4d0d-a3f0-70e91e4580f9" />
