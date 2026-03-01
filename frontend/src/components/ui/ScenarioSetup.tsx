@@ -187,7 +187,7 @@ export default function ScenarioSetup({ onStart }: ScenarioSetupProps) {
         <div
           className="text-center"
           style={{
-            paddingTop: 36, paddingBottom: 36,
+            paddingTop: 28, paddingBottom: 20,
             animation: "fadeDown 1s cubic-bezier(0.22,1,0.36,1) 0.1s both",
           }}
         >
@@ -212,7 +212,7 @@ export default function ScenarioSetup({ onStart }: ScenarioSetupProps) {
 
           {/* Language toggle */}
           <div
-            className="inline-flex mt-7 rounded-3xl"
+            className="inline-flex mt-4 rounded-3xl"
             style={{
               background: "rgba(255,255,255,0.15)",
               backdropFilter: "blur(10px)",
@@ -289,7 +289,7 @@ export default function ScenarioSetup({ onStart }: ScenarioSetupProps) {
                 onClick={() => setSelectedId(isSelected ? "" : scenario.id)}
                 className={`room-card w-full text-left ${isSelected ? "selected" : ""}`}
                 style={{
-                  padding: "8px 12px",
+                  padding: "6px 10px",
                   animationName: "slideUp",
                   animationDuration: "0.65s",
                   animationTimingFunction: "cubic-bezier(0.22,1,0.36,1)",
