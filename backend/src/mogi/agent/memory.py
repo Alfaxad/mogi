@@ -411,3 +411,7 @@ class ScratchMemory(BaseModel):
     # Movement animation (Phase 10)
     facing_direction: str = "down"  # "up"/"down"/"left"/"right"
     curr_emoji: str = ""            # For pronunciatio display
+
+    # Approach-before-talk (Phase 12)
+    approaching_agent: str | None = None  # Name of agent we're walking toward for conversation
+    approach_recompute_count: int = 0     # Guard against infinite chase loops

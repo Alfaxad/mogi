@@ -29,3 +29,10 @@ Thumbs.db
 # Data
 *.db
 *.sqlite3
+
+# Modal
+.modal/
+
+# Misc
+.pytest_cache/
+.claude/

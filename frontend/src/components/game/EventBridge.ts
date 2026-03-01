@@ -25,6 +25,7 @@ export interface EventMap {
     agentId: string;
     agentName: string;
     text: string;
+    target: string;
     emotion: string;
   };
   /** Pronunciatio update (emoji/action above character) */

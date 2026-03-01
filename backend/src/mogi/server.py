@@ -46,6 +46,17 @@ from mogi.api import router as api_router  # noqa: E402
 
 app.include_router(api_router)
 
+# Mount Custom LLM Server for ElevenLabs agents → Mistral bridge
+if config.llm.mistral_api_key:
+    from mogi.llm.custom_llm_server import create_llm_router
+
+    llm_router = create_llm_router(
+        mistral_api_key=config.llm.mistral_api_key,
+        model=config.llm.agent_model,
+    )
+    app.include_router(llm_router, prefix="/llm")
+    logger.info("Custom LLM Server mounted at /llm/v1/chat/completions")
+
 
 @app.get("/health")
 async def health_check() -> dict:
@@ -75,11 +86,6 @@ async def websocket_simulation(websocket: WebSocket, room_code: str) -> None:
 
             if msg_type == "ping":
                 await websocket.send_json({"type": "pong"})
-
-            elif msg_type == "advisor_message":
-                agent_name = data.get("agent_name", "")
-                message = data.get("content", "")
-                room.engine.inject_advisor_message(agent_name, message)
 
             elif msg_type == "start_simulation":
                 room.engine.set_broadcast_callback(room.broadcast)

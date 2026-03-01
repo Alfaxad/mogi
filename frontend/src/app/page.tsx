@@ -1,85 +1,48 @@
 "use client";
 
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useEffect, useRef } from "react";
 import { SimulationProvider, useSimulation } from "@/context/SimulationContext";
-import PhaserGame from "@/components/game/PhaserGame";
-import ChatSidebar from "@/components/ui/ChatSidebar";
-import WorldHUD from "@/components/ui/WorldHUD";
-import AgentInfoPanel from "@/components/ui/AgentInfoPanel";
+import ClubhouseView from "@/components/ui/ClubhouseView";
 import ScenarioSetup from "@/components/ui/ScenarioSetup";
-import EventLog from "@/components/ui/EventLog";
 import type { RoomInfo, Locale } from "@/types/simulation";
 
 function GameContent() {
   const {
     connect,
+    connected,
     startSimulation,
-    setPlayerAgent,
     setLocale,
     setGameMode,
-    gameMode,
-    roomCode,
   } = useSimulation();
   const [mode, setMode] = useState<"setup" | "playing">("setup");
-  const [selectedAgent, setSelectedAgent] = useState<string | null>(null);
+  const needsStart = useRef(false);
+
+  // Start simulation once WebSocket is actually connected
+  useEffect(() => {
+    if (connected && needsStart.current) {
+      needsStart.current = false;
+      startSimulation();
+    }
+  }, [connected, startSimulation]);
 
   const handleStart = useCallback(
-    (roomInfo: RoomInfo, playerAgent: string | null, locale: Locale) => {
-      setGameMode(roomInfo.mode);
+    (_roomInfo: RoomInfo, _playerAgent: string | null, locale: Locale) => {
+      setGameMode("clubhouse");
       setLocale(locale);
-      if (playerAgent) {
-        setPlayerAgent(playerAgent);
-      }
 
+      needsStart.current = true;
       connect();
-      setTimeout(() => {
-        startSimulation();
-      }, 500);
       setMode("playing");
     },
-    [connect, startSimulation, setPlayerAgent, setLocale, setGameMode]
+    [connect, setLocale, setGameMode]
   );
 
   if (mode === "setup") {
     return <ScenarioSetup onStart={handleStart} />;
   }
 
-  return (
-    <div className="flex h-screen bg-background">
-      <div className="flex-1 relative">
-        <WorldHUD />
-        <div className="absolute inset-0 top-12">
-          <PhaserGame
-            onAgentClick={setSelectedAgent}
-            selectedAgent={selectedAgent}
-          />
-        </div>
-        {selectedAgent && (
-          <AgentInfoPanel
-            agentName={selectedAgent}
-            onClose={() => setSelectedAgent(null)}
-          />
-        )}
-
-        {/* Room code display for multiplayer */}
-        {roomCode && gameMode !== "single" && (
-          <div className="absolute top-16 right-4 glass-panel rounded-lg px-3 py-2 z-10">
-            <p className="text-[10px] text-muted-foreground uppercase tracking-wider">
-              Room Code
-            </p>
-            <p className="text-lg font-mono font-bold text-primary tracking-widest">
-              {roomCode}
-            </p>
-          </div>
-        )}
-
-        {/* Event log overlay */}
-        <EventLog />
-
-      </div>
-      <ChatSidebar />
-    </div>
-  );
+  // Always render ClubhouseView — Mogi is a voice agent platform
+  return <ClubhouseView />;
 }
 
 export default function Home() {

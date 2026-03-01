@@ -1,0 +1,35 @@
+{
+  "id": "clubhouse",
+  "name": "Voice Room",
+  "grid_width": 10,
+  "grid_height": 10,
+  "time_hour": 20,
+  "time_minute": 0,
+  "day": 1,
+  "weather": "clear",
+
+  "water": [],
+  "roads": [],
+
+  "zones": [
+    {
+      "id": "main_room",
+      "name": "Main Room",
+      "description": "A live voice room where speakers gather for open discussion.",
+      "tile_rect": {"x": 0, "y": 0, "w": 10, "h": 10},
+      "tile_type": "floor"
+    }
+  ],
+
+  "objects": [
+    {
+      "id": "microphone",
+      "name": "Microphone",
+      "description": "The room's central microphone setup.",
+      "x": 5,
+      "y": 5,
+      "zone_id": "main_room",
+      "actions": ["speak", "listen"]
+    }
+  ]
+}

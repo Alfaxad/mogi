@@ -26,7 +26,9 @@ class AgentPersonality(BaseModel):
 class AgentConfig(BaseModel):
     """Configuration for creating an agent."""
     name: str
+    display_name: str = ""  # Locale-aware display name (Japanese when locale=ja)
     role: str = ""
+    role_display: str = ""  # Locale-aware role (Japanese when locale=ja)
     appearance: AgentAppearance = AgentAppearance()
     personality: AgentPersonality = AgentPersonality()
     starting_location: tuple[int, int] = (15, 15)

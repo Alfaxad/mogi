@@ -44,7 +44,9 @@ export interface ScheduleItem {
 export interface AgentState {
   id: string;
   name: string;
+  display_name?: string;  // Locale-aware display name (Japanese when locale=ja)
   role: string;
+  role_display?: string;  // Locale-aware role
   appearance: AgentAppearance;
   location: [number, number];
   action: string;
@@ -88,10 +90,11 @@ export interface TickUpdate {
   day: number;
   agents: Record<string, AgentState>;
   events: SimulationEvent[];
+  world_context?: string;
 }
 
 export interface SimulationEvent {
-  type: "agent_action" | "agent_speech" | "chat_response" | "agent_reflection";
+  type: "agent_action" | "agent_speech" | "chat_response" | "agent_reflection" | "world_event" | "moderator_message";
   agent_id: string;
   [key: string]: unknown;
 }
@@ -99,10 +102,17 @@ export interface SimulationEvent {
 /** Speech event with optional voice audio */
 export interface AgentSpeechEvent extends SimulationEvent {
   type: "agent_speech";
-  agent_name: string;
-  speech: string;
-  emotion: string;
-  partner: string;
+  agent_id: string;
+  /** Character name for display in transcript */
+  agent_name?: string;
+  text: string;
+  target: string;
+  emotion?: string;
+  /** @deprecated Use text instead */
+  speech?: string;
+  /** @deprecated Use target instead */
+  partner?: string;
+  /** Base64-encoded MP3 audio for voice playback */
   audio_base64?: string;
 }
 
@@ -128,13 +138,17 @@ export interface RoomInfo {
   voice_enabled: boolean;
 }
 
-export type GameMode = "single" | "clubhouse" | "coop";
+export type GameMode = "clubhouse";
 export type Locale = "en" | "ja";
 
 export interface ScenarioSummary {
   id: string;
   name: string;
+  name_ja?: string;
   description: string;
+  description_ja?: string;
+  agent_count: number;
+  seed_topics?: string[];
 }
 
 export interface ScenarioTemplate extends ScenarioSummary {
@@ -142,11 +156,13 @@ export interface ScenarioTemplate extends ScenarioSummary {
   default_agents: {
     name: string;
     role: string;
+    sprite_character: string;
     personality: {
       traits: string[];
       backstory: string;
+      speech_style?: string;
     };
-    starting_location: [number, number];
   }[];
-  objectives: string[];
+  sprite_characters?: string[];
+  seed_topics?: string[];
 }

@@ -71,9 +71,9 @@ def test_memory_stream_recent():
 
 def test_spatial_memory():
     s_mem = SpatialMemory()
-    s_mem.add_location("Small Town", "Town Square", "fountain")
-    s_mem.add_location("Small Town", "Town Square", "bench")
-    s_mem.add_location("Small Town", "Cafe", "counter")
+    s_mem.add_location("Small Town", "Town Square", game_object="fountain")
+    s_mem.add_location("Small Town", "Town Square", game_object="bench")
+    s_mem.add_location("Small Town", "Cafe", game_object="counter")
 
     sectors = s_mem.get_known_sectors("Small Town")
     assert "Town Square" in sectors

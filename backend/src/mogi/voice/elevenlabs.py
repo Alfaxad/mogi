@@ -1,5 +1,6 @@
-"""ElevenLabs text-to-speech integration."""
+"""ElevenLabs text-to-speech integration with retry logic."""
 
+import asyncio
 import base64
 import logging
 from dataclasses import dataclass, field
@@ -8,19 +9,74 @@ import httpx
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_VOICE_ID = "EXAVITQu4vr4xnSDxMaL"  # "Sarah" - a default female voice
+DEFAULT_VOICE_ID = "wWWn96OtTHu1sn8SRGEr"  # Default male voice
 
-# Pre-selected voices for agent diversity
-VOICE_PRESETS = {
-    "female_warm": "EXAVITQu4vr4xnSDxMaL",      # Sarah
-    "male_confident": "pNInz6obpgDQGcFmaJgB",     # Adam
-    "female_young": "21m00Tcm4TlvDq8ikWAM",       # Rachel
-    "male_calm": "29vD33N1CtxCmqQRPOHJ",          # Drew
-    "female_energetic": "MF3mGyEYCl7XYWbV9V6O",   # Elli
-    "male_deep": "TxGEqnHWrfWFTfGW9XjX",          # Josh
-    "female_professional": "XB0fDUnXU5powFXDhCwa", # Charlotte
-    "male_friendly": "VR6AewLTigWG4xSOukaG",      # Arnold
+# Retry configuration for TTS
+_TTS_MAX_RETRIES = 2
+_TTS_BASE_DELAY = 0.5  # seconds
+
+# ---------------------------------------------------------------------------
+# English voice presets — 10 agents + 1 moderator (11 total)
+# User-provided distinctive voice IDs — maximally varied timbres.
+# Alternating male/female for natural conversation dynamics.
+# Each voice ID is UNIQUE — no duplicates.
+# ---------------------------------------------------------------------------
+VOICE_PRESETS_EN = {
+    # Alternating male/female for distinctive sound
+    "voice_m1":  "wWWn96OtTHu1sn8SRGEr",  # Male 1
+    "voice_f1":  "ZF6FPAbjXT4488VcRRnw",  # Female 1
+    "voice_m2":  "ZthjuvLPty3kTMaNKVKb",  # Male 2
+    "voice_f2":  "l4Coq6695JDX9xtLqXDE",  # Female 2
+    "voice_m3":  "WrPknjKhmIXkCONEtG3j",  # Male 3
+    "voice_f3":  "iWq9tCtTw1SYmVpvsRjY",  # Female 3
+    "voice_m4":  "77aEIu0qStu8Jwv1EdhX",  # Male 4
+    "voice_f4":  "3eeY9rFz1akxkQTWoYXs",  # Female 4
+    "voice_m5":  "keLVje3aBMuRpxuu0bqO",  # Male 5
+    "voice_f5":  "EXAVITQu4vr4xnSDxMaL",  # Female 5
+    # Moderator — authoritative voice
+    "moderator": "JBFqnCBsd6RMkjVDRZzb",  # Moderator (George — authoritative British)
 }
+
+# ---------------------------------------------------------------------------
+# Japanese voice presets — 10 agents + 1 moderator (11 total)
+# User-provided native Japanese speaker voice IDs
+# ---------------------------------------------------------------------------
+VOICE_PRESETS_JA = {
+    # Alternating male/female
+    "voice_m1":  "3JDquces8E8bkmvbh6Bc",  # Male 1
+    "voice_f1":  "hMK7c1GPJmptCzI4bQIu",  # Female 1
+    "voice_m2":  "LIisRj2veIKEBdr6KZ5y",  # Male 2
+    "voice_f2":  "wcs09USXSN5Bl7FXohVZ",  # Female 2
+    "voice_m3":  "2UGDsJpBJAiAlF0jQQ7x",  # Male 3
+    "voice_f3":  "oAlEJuW30knHWhA6cF0e",  # Female 3
+    "voice_m4":  "NuhW57w81uacPyz9OIsB",  # Male 4
+    "voice_f4":  "lhTvHflPVOqgSWyuWQry",  # Female 4
+    "voice_m5":  "pUgmTF2V1ptIKsYb6qON",  # Male 5
+    "voice_f5":  "8PfKHL4nZToWC3pbz9U9",  # Female 5
+    # Moderator
+    "moderator": "Mv8AjrYZCBkdsmDHNwcB",  # Male — authoritative, moderator
+}
+
+# TTS model IDs per language
+TTS_MODEL_EN = "eleven_flash_v2_5"       # Fastest English model
+TTS_MODEL_JA = "eleven_multilingual_v2"  # Japanese support
+
+# Backward-compatible alias
+VOICE_PRESETS = VOICE_PRESETS_EN
+
+
+def get_voice_presets(locale: str = "en") -> dict[str, str]:
+    """Return the voice preset map for a given locale."""
+    if locale == "ja":
+        return VOICE_PRESETS_JA
+    return VOICE_PRESETS_EN
+
+
+def get_tts_model(locale: str = "en") -> str:
+    """Return the appropriate TTS model for a given locale."""
+    if locale == "ja":
+        return TTS_MODEL_JA
+    return TTS_MODEL_EN
 
 
 @dataclass
@@ -98,30 +154,47 @@ class ElevenLabsService:
         agent_name: str,
         locale: str = "en",
     ) -> bytes | None:
-        """Generate TTS audio for agent speech. Returns MP3 bytes or None on error."""
+        """Generate TTS audio for agent speech. Returns MP3 bytes or None on error.
+
+        Retries on 409 (conflict) and 429 (rate limit) with exponential backoff.
+        """
         if not self.api_key:
             return None
 
         assignment = self.voice_assignments.get(agent_name, VoiceAssignment())
+        # Use locale-appropriate model (e.g. multilingual for Japanese)
+        model = get_tts_model(locale)
 
-        try:
-            client = await self._get_client()
-            response = await client.post(
-                f"{self.base_url}/text-to-speech/{assignment.voice_id}",
-                json={
-                    "text": text,
-                    "model_id": self.model,
-                    "voice_settings": {
-                        "stability": assignment.stability,
-                        "similarity_boost": assignment.similarity_boost,
-                        "style": assignment.style,
+        for attempt in range(_TTS_MAX_RETRIES + 1):
+            try:
+                client = await self._get_client()
+                response = await client.post(
+                    f"{self.base_url}/text-to-speech/{assignment.voice_id}",
+                    json={
+                        "text": text,
+                        "model_id": model,
+                        "voice_settings": {
+                            "stability": assignment.stability,
+                            "similarity_boost": assignment.similarity_boost,
+                            "style": assignment.style,
+                        },
                     },
-                },
-            )
+                )
 
-            if response.status_code == 200:
-                return response.content
-            else:
+                if response.status_code == 200:
+                    return response.content
+
+                # Retry on 409 (conflict) or 429 (rate limit)
+                if response.status_code in (409, 429) and attempt < _TTS_MAX_RETRIES:
+                    delay = _TTS_BASE_DELAY * (2 ** attempt)
+                    logger.warning(
+                        "ElevenLabs TTS %d for %s (attempt %d/%d), retrying in %.1fs",
+                        response.status_code, agent_name,
+                        attempt + 1, _TTS_MAX_RETRIES + 1, delay,
+                    )
+                    await asyncio.sleep(delay)
+                    continue
+
                 logger.warning(
                     "ElevenLabs TTS failed (status %d): %s",
                     response.status_code,
@@ -129,9 +202,11 @@ class ElevenLabsService:
                 )
                 return None
 
-        except Exception as e:
-            logger.error("ElevenLabs TTS error: %s", e)
-            return None
+            except Exception as e:
+                logger.error("ElevenLabs TTS error: %s", e)
+                return None
+
+        return None
 
     async def synthesize_base64(
         self,

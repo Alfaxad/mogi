@@ -10,6 +10,7 @@ import React, {
 } from "react";
 import { WebSocketManager } from "@/lib/websocket";
 import { AudioManager } from "@/lib/audio";
+import { API_BASE } from "@/lib/config";
 import { eventBridge } from "@/components/game/EventBridge";
 import type {
   WorldState,
@@ -34,7 +35,6 @@ interface SimulationContextValue {
   connected: boolean;
   running: boolean;
   speed: number;
-  playerAgent: string | null;
 
   // Room
   roomCode: string | null;
@@ -44,6 +44,7 @@ interface SimulationContextValue {
   // Speech & voice
   speechBubbles: SpeechBubbleData[];
   audioManager: AudioManager;
+  currentSpeaker: string | null;
 
   // Actions
   createRoom: (
@@ -52,14 +53,11 @@ interface SimulationContextValue {
     playerAgentName: string | null,
     locale: Locale
   ) => Promise<RoomInfo>;
-  joinRoom: (code: string) => Promise<RoomInfo>;
   connect: () => void;
   disconnect: () => void;
-  sendAdvisorMessage: (agentName: string, message: string) => void;
   startSimulation: () => void;
   stopSimulation: () => void;
   setSpeed: (speed: number) => void;
-  setPlayerAgent: (name: string) => void;
   setLocale: (locale: Locale) => void;
   setGameMode: (mode: GameMode) => void;
 }
@@ -75,6 +73,7 @@ export function SimulationProvider({
   const audioRef = useRef<AudioManager>(new AudioManager());
 
   const [world, setWorld] = useState<WorldState | null>(null);
+  const worldRef = useRef<WorldState | null>(null);
   const [agents, setAgents] = useState<Record<string, AgentState>>({});
   const [tick, setTick] = useState(0);
   const [time, setTime] = useState("6:00 AM");
@@ -83,15 +82,25 @@ export function SimulationProvider({
   const [connected, setConnected] = useState(false);
   const [running, setRunning] = useState(false);
   const [speed, setSpeedState] = useState(1);
-  const [playerAgent, setPlayerAgent] = useState<string | null>(null);
 
   // Room state
   const [roomCode, setRoomCode] = useState<string | null>(null);
-  const [gameMode, setGameMode] = useState<GameMode>("single");
+  const [gameMode, setGameMode] = useState<GameMode>("clubhouse");
   const [locale, setLocale] = useState<Locale>("en");
 
   // Speech bubbles
   const [speechBubbles, setSpeechBubbles] = useState<SpeechBubbleData[]>([]);
+  const [currentSpeaker, setCurrentSpeaker] = useState<string | null>(null);
+
+  // Track world context to detect changes
+  const prevWorldContext = useRef<string>("");
+
+  // Monotonic sequence counter stamped on every event for reliable dedup
+  const eventSeqRef = useRef(0);
+
+  // Global speech queue — drains at a steady pace regardless of tick speed
+  const speechQueueRef = useRef<SimulationEvent[]>([]);
+  const drainTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Initialize WebSocket
   useEffect(() => {
@@ -105,6 +114,7 @@ export function SimulationProvider({
     ws.on("world_state", (data) => {
       const state = data as unknown as SimulationState;
       setWorld(state.world);
+      worldRef.current = state.world;
       setAgents(state.agents);
       setTick(state.tick);
       setTime(state.world.time);
@@ -114,13 +124,144 @@ export function SimulationProvider({
       eventBridge.emit("set-scenario", { scenarioId: state.world.id });
     });
 
+    // When Phaser scene is ready, re-send current scenario so it doesn't
+    // miss the initial set-scenario (which fires before scene exists)
+    eventBridge.on("scene-ready", () => {
+      if (wsRef.current) {
+        const currentWorld = worldRef.current;
+        if (currentWorld) {
+          eventBridge.emit("set-scenario", { scenarioId: currentWorld.id });
+        }
+      }
+    });
+
+    // Speech queue drain — processes one queued speech event at a time
+    const SPEECH_STAGGER_MS = 600; // 600ms gap between voice turns
+
+    function drainNextSpeech() {
+      const event = speechQueueRef.current.shift();
+      if (!event) {
+        drainTimerRef.current = null;
+        setCurrentSpeaker(null);
+        return;
+      }
+
+      const agentName = (event.agent_name as string) || event.agent_id;
+      const text =
+        (event.text as string) || (event.speech as string) || "";
+      const audioBase64 = event.audio_base64 as string | undefined;
+      const bubbleId = `${Date.now()}-${agentName}`;
+
+      // ── Voice-first: show text only when audio starts playing ──
+      // This function reveals the speaker's text in transcript + bubble
+      const revealSpeech = (audioDurationMs?: number) => {
+        const baseDuration = audioDurationMs
+          ? audioDurationMs + 1500 // pad audio duration slightly
+          : Math.max(5000, text.length * 80); // fallback for no audio
+
+        // Set current speaker (triggers avatar glow in ClubhouseView)
+        setCurrentSpeaker(agentName);
+
+        // Add to transcript now that audio is playing
+        setEvents((prev) => [...prev.slice(-50), event]);
+
+        // Emit speech event to Phaser
+        eventBridge.emit("speech-event", {
+          agentId: event.agent_id,
+          agentName,
+          text,
+          target: (event.target as string) || "",
+          emotion: (event.emotion as string) || "",
+        });
+
+        // Create speech bubble in React state
+        setSpeechBubbles((prev) => [
+          ...prev.filter((b) => b.agentName !== agentName),
+          {
+            id: bubbleId,
+            agentName,
+            text,
+            screenX: 0,
+            screenY: 0,
+            startTime: Date.now(),
+            duration: baseDuration,
+            fading: false,
+          },
+        ]);
+
+        // Schedule bubble removal
+        setTimeout(() => {
+          setSpeechBubbles((prev) =>
+            prev.map((b) =>
+              b.id === bubbleId ? { ...b, fading: true } : b
+            )
+          );
+          setTimeout(() => {
+            setSpeechBubbles((prev) =>
+              prev.filter((b) => b.id !== bubbleId)
+            );
+          }, 300);
+        }, baseDuration);
+      };
+
+      if (audioBase64) {
+        // Voice-first: start audio, reveal text when audio begins playing
+        audioRef.current
+          .playAgentSpeech(audioBase64)
+          .then((durationMs) => {
+            revealSpeech(durationMs);
+          })
+          .catch(() => {
+            // Audio failed — show text anyway as fallback
+            revealSpeech();
+          });
+      } else {
+        // No audio available — show text immediately (text-only fallback)
+        revealSpeech();
+      }
+
+      // Schedule next drain — short gap between turns
+      // AudioManager queue already prevents overlap, so just add a brief pause
+      drainTimerRef.current = setTimeout(drainNextSpeech, SPEECH_STAGGER_MS);
+    }
+
+    // Handle individual speech events (streamed in real-time from engine)
+    // Voice-first: events are NOT added to transcript until audio starts playing.
+    // This ensures text never renders before the voice is heard.
+    ws.on("speech_event", (data) => {
+      const event = (data as { event: SimulationEvent }).event;
+      if (!event) return;
+
+      // Stamp with sequence number
+      event._seq = ++eventSeqRef.current;
+
+      // Queue for speech drain — text will appear when audio starts playing
+      speechQueueRef.current.push(event);
+      if (!drainTimerRef.current) {
+        drainNextSpeech();
+      }
+    });
+
     ws.on("tick_update", (data) => {
       const update = data as unknown as TickUpdate;
       setAgents(update.agents);
       setTick(update.tick);
       setTime(update.time);
       setDay(update.day);
-      setEvents((prev) => [...prev.slice(-50), ...update.events]);
+
+      // Inject Game Master world context as an event when it changes
+      const wc = update.world_context;
+      if (wc && wc !== prevWorldContext.current) {
+        prevWorldContext.current = wc;
+        const contextEvent = {
+          type: "world_event",
+          description: wc,
+          agent_id: "GameMaster",
+          agent_name: "Game Master",
+          _seq: ++eventSeqRef.current,
+        } as SimulationEvent;
+        setEvents((prev) => [...prev.slice(-50), contextEvent]);
+      }
 
       // Emit tick data to Phaser via EventBridge
       eventBridge.emit("tick-update", {
@@ -130,77 +271,32 @@ export function SimulationProvider({
         day: update.day,
       });
 
-      // Process speech events for bubbles
-      for (const event of update.events) {
-        if (event.type === "agent_speech") {
-          const agentName = (event.agent_name as string) || event.agent_id;
-          const text = (event.speech as string) || "";
-          const audioBase64 = event.audio_base64 as string | undefined;
-
-          // Emit speech event to Phaser
-          eventBridge.emit("speech-event", {
-            agentId: event.agent_id,
-            agentName,
-            text,
-            emotion: (event.emotion as string) || "",
-          });
-
-          // Create speech bubble
-          const bubbleId = `${Date.now()}-${agentName}`;
-          const baseDuration = Math.max(2000, text.length * 60);
-
-          setSpeechBubbles((prev) => [
-            ...prev.filter((b) => b.agentName !== agentName), // one bubble per agent
-            {
-              id: bubbleId,
-              agentName,
-              text,
-              screenX: 0, // updated by canvas
-              screenY: 0,
-              startTime: Date.now(),
-              duration: baseDuration,
-              fading: false,
-            },
-          ]);
-
-          // Play audio if present
-          if (audioBase64) {
-            audioRef.current
-              .playAgentSpeech(audioBase64)
-              .then((durationMs) => {
-                // Extend bubble to match audio duration
-                setSpeechBubbles((prev) =>
-                  prev.map((b) =>
-                    b.id === bubbleId
-                      ? { ...b, duration: Math.max(b.duration, durationMs) }
-                      : b
-                  )
-                );
-              })
-              .catch(() => {
-                /* graceful degradation */
-              });
+      // Also handle any events still attached to tick_update (backward compat)
+      if (update.events && update.events.length > 0) {
+        const speechEvents = update.events.filter(
+          (e) => e.type === "agent_speech" || e.type === "moderator_message"
+        );
+        if (speechEvents.length > 0) {
+          for (const evt of speechEvents) {
+            evt._seq = ++eventSeqRef.current;
           }
-
-          // Schedule bubble removal
-          setTimeout(() => {
-            setSpeechBubbles((prev) =>
-              prev.map((b) =>
-                b.id === bubbleId ? { ...b, fading: true } : b
-              )
-            );
-            setTimeout(() => {
-              setSpeechBubbles((prev) =>
-                prev.filter((b) => b.id !== bubbleId)
-              );
-            }, 300);
-          }, baseDuration);
+          setEvents((prev) => [...prev.slice(-50), ...speechEvents]);
+          speechQueueRef.current.push(...speechEvents);
+          if (!drainTimerRef.current) {
+            drainNextSpeech();
+          }
         }
       }
     });
 
     return () => {
       ws.disconnect();
+      // Clear speech queue and drain timer
+      if (drainTimerRef.current) {
+        clearTimeout(drainTimerRef.current);
+        drainTimerRef.current = null;
+      }
+      speechQueueRef.current = [];
     };
   }, []);
 
@@ -208,18 +304,16 @@ export function SimulationProvider({
 
   const createRoom = useCallback(
     async (
-      mode: GameMode,
+      _mode: GameMode,
       scenarioId: string,
-      playerAgentName: string | null,
+      _playerAgentName: string | null,
       loc: Locale
     ): Promise<RoomInfo> => {
-      const res = await fetch("/api/rooms/create", {
+      const res = await fetch(`${API_BASE}/api/rooms/create`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           scenario_id: scenarioId,
-          player_agent_name: playerAgentName,
-          mode,
           locale: loc,
         }),
       });
@@ -231,34 +325,10 @@ export function SimulationProvider({
 
       const info: RoomInfo = await res.json();
       setRoomCode(info.room_code);
-      setGameMode(mode);
+      setGameMode("clubhouse");
       setLocale(loc);
 
       // Set room code on websocket
-      wsRef.current?.setRoomCode(info.room_code);
-
-      return info;
-    },
-    []
-  );
-
-  const joinRoom = useCallback(
-    async (code: string): Promise<RoomInfo> => {
-      const res = await fetch(`/api/rooms/${code}/join`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({}),
-      });
-
-      if (!res.ok) {
-        const err = await res.json();
-        throw new Error(err.detail || "Room not found");
-      }
-
-      const info: RoomInfo = await res.json();
-      setRoomCode(info.room_code);
-      setGameMode(info.mode);
-
       wsRef.current?.setRoomCode(info.room_code);
 
       return info;
@@ -273,17 +343,6 @@ export function SimulationProvider({
   const disconnect = useCallback(() => {
     wsRef.current?.disconnect();
   }, []);
-
-  const sendAdvisorMessage = useCallback(
-    (agentName: string, message: string) => {
-      wsRef.current?.send({
-        type: "advisor_message",
-        agent_name: agentName,
-        content: message,
-      });
-    },
-    []
-  );
 
   const startSimulation = useCallback(() => {
     wsRef.current?.send({ type: "start_simulation" });
@@ -312,21 +371,18 @@ export function SimulationProvider({
         connected,
         running,
         speed,
-        playerAgent,
         roomCode,
         gameMode,
         locale,
         speechBubbles,
         audioManager: audioRef.current,
+        currentSpeaker,
         createRoom,
-        joinRoom,
         connect,
         disconnect,
-        sendAdvisorMessage,
         startSimulation,
         stopSimulation,
         setSpeed,
-        setPlayerAgent,
         setLocale,
         setGameMode,
       }}

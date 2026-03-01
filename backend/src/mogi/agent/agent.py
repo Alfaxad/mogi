@@ -67,6 +67,7 @@ class Agent:
         for obj in nearby_objects:
             perceived.append({
                 "type": "object",
+                "id": obj.id,
                 "name": obj.name,
                 "description": obj.description,
                 "distance": abs(obj.x - x) + abs(obj.y - y),
@@ -91,6 +92,9 @@ class Agent:
         """Receive a message from the human advisor."""
         message = message.strip()
         if not message:
+            return
+        # Deduplicate: ignore if the same message was just received
+        if self.scratch.advisor_messages and self.scratch.advisor_messages[-1] == message:
             return
         self.scratch.advisor_messages.append(message)
         if len(self.scratch.advisor_messages) > 10:
@@ -142,7 +146,9 @@ class Agent:
         return {
             "id": self.name,
             "name": self.name,
+            "display_name": self.config.display_name or self.name,
             "role": self.config.role,
+            "role_display": self.config.role_display or self.config.role,
             "appearance": self.config.appearance.model_dump(),
             "location": list(self.scratch.curr_location),
             "action": self.scratch.curr_action,

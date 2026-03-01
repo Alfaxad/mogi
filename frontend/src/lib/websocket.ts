@@ -1,3 +1,5 @@
+import { WS_BASE } from "@/lib/config";
+
 type MessageHandler = (data: Record<string, unknown>) => void;
 
 export class WebSocketManager {
@@ -10,10 +12,7 @@ export class WebSocketManager {
   private reconnectTimeout: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
-    this.baseUrl =
-      typeof window !== "undefined"
-        ? `ws://${window.location.host}/ws/simulation`
-        : "ws://localhost:8000/ws/simulation";
+    this.baseUrl = `${WS_BASE}/ws/simulation`;
   }
 
   /** Set the room code before connecting */
@@ -61,8 +60,9 @@ export class WebSocketManager {
       this.scheduleReconnect();
     };
 
-    this.ws.onerror = (error) => {
-      console.error("WebSocket error:", error);
+    this.ws.onerror = () => {
+      // Browser WS error events carry no detail; onclose fires next and handles reconnect.
+      console.warn("[WS] Connection error for room:", this.roomCode);
     };
   }
 
@@ -79,6 +79,8 @@ export class WebSocketManager {
   send(data: object): void {
     if (this.ws?.readyState === WebSocket.OPEN) {
       this.ws.send(JSON.stringify(data));
+    } else {
+      console.warn("[WS] Cannot send — not connected:", data);
     }
   }
 

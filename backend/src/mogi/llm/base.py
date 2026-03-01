@@ -33,6 +33,38 @@ class LLMAdapter(ABC):
         max_tokens: int = 1000,
     ) -> dict: ...
 
+    async def generate_for_agent(
+        self,
+        agent_name: str,
+        prompt: str,
+        system: str = "",
+        temperature: float = 0.7,
+        max_tokens: int = 1000,
+    ) -> LLMResponse:
+        """Generate with per-agent context. Default: falls back to stateless generate()."""
+        return await self.generate(
+            prompt=prompt,
+            system=system,
+            temperature=temperature,
+            max_tokens=max_tokens,
+        )
+
+    async def generate_json_for_agent(
+        self,
+        agent_name: str,
+        prompt: str,
+        system: str = "",
+        temperature: float = 0.3,
+        max_tokens: int = 1000,
+    ) -> dict:
+        """Generate JSON with per-agent context. Default: falls back to stateless generate_json()."""
+        return await self.generate_json(
+            prompt=prompt,
+            system=system,
+            temperature=temperature,
+            max_tokens=max_tokens,
+        )
+
 
 def create_adapter(
     provider: str, api_key: str, model: str | None = None
@@ -60,7 +92,12 @@ def create_adapter(
 
         return MistralAdapter(api_key=api_key, model=model)
 
+    if provider == "mistral_agent":
+        from mogi.llm.mistral_agent_adapter import MistralAgentAdapter
+
+        return MistralAgentAdapter(api_key=api_key, model=model)
+
     raise ValueError(
         f"Unknown LLM provider: '{provider}'. "
-        "Supported providers: 'claude', 'anthropic', 'openai', 'mistral'."
+        "Supported providers: 'claude', 'anthropic', 'openai', 'mistral', 'mistral_agent'."
     )

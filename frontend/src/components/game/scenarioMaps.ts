@@ -26,61 +26,66 @@ export interface ScenarioMapConfig {
  * Each scenario occupies a distinct area of the tilemap.
  */
 export const SCENARIO_MAP_CONFIGS: Record<string, ScenarioMapConfig> = {
+  // Region 4 interior (57-70, 43-53) — town center shops/library area
   agent_town: {
-    originX: 50,
-    originY: 35,
+    originX: 53,
+    originY: 27,
     gridWidth: 30,
     gridHeight: 30,
-    cameraStartX: 65 * 32, // center of the 30×30 area
-    cameraStartY: 50 * 32,
+    cameraStartX: 61 * 32, // center on agent cluster
+    cameraStartY: 47 * 32,
     initialZoom: 1,
   },
+  // Region 0 interior (15-42, 18-34) — large multi-room dorm building
   college_dorm: {
-    originX: 8,
-    originY: 8,
+    originX: 10,
+    originY: 18,
     gridWidth: 30,
     gridHeight: 30,
-    cameraStartX: 23 * 32,
-    cameraStartY: 23 * 32,
+    cameraStartX: 28 * 32, // center on agent cluster
+    cameraStartY: 26 * 32,
     initialZoom: 1,
   },
+  // Region 1 interior (106-132, 45-62) — large office/commercial building
   startup_office: {
-    originX: 85,
-    originY: 25,
+    originX: 104,
+    originY: 43,
     gridWidth: 30,
     gridHeight: 30,
-    cameraStartX: 100 * 32,
-    cameraStartY: 40 * 32,
+    cameraStartX: 116 * 32, // center on agent cluster
+    cameraStartY: 52 * 32,
     initialZoom: 1,
   },
+  // Region 6 interior (51-62, 65-75) — house/meeting room
   debate_club: {
     originX: 45,
     originY: 60,
     gridWidth: 30,
     gridHeight: 30,
-    cameraStartX: 60 * 32,
-    cameraStartY: 75 * 32,
+    cameraStartX: 55 * 32, // center on agent cluster
+    cameraStartY: 69 * 32,
     initialZoom: 1,
   },
+  // Region 5 interior (72-83, 13-26) — cozy house interior
   dinner_table: {
-    originX: 100,
-    originY: 5,
+    originX: 68,
+    originY: 11,
     gridWidth: 20,
     gridHeight: 20,
-    cameraStartX: 110 * 32,
-    cameraStartY: 15 * 32,
+    cameraStartX: 77 * 32, // center on agent cluster
+    cameraStartY: 19 * 32,
     initialZoom: 1.2,
   },
 };
 
 /** Default config used when scenario ID is unknown */
 const DEFAULT_CONFIG: ScenarioMapConfig = {
-  originX: 50,
-  originY: 35,
+  originX: 53,
+  originY: 27,
   gridWidth: 30,
   gridHeight: 30,
-  cameraStartX: 65 * 32,
-  cameraStartY: 50 * 32,
+  cameraStartX: 61 * 32,
+  cameraStartY: 47 * 32,
   initialZoom: 1,
 };
 

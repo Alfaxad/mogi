@@ -1,6 +1,6 @@
 /**
- * Maps generative_agents' 25 character sprites to Mogi's scenario agents.
- * Each scenario has 5 agents; 25 unique characters assigned by personality fit.
+ * Maps character sprites to Mogi room agents.
+ * Each room has 10 agents; 25 unique character profiles available.
  */
 
 /** All available character sprite names (matches filenames without .png) */
@@ -16,27 +16,32 @@ export const ALL_CHARACTERS = [
 
 export type CharacterName = (typeof ALL_CHARACTERS)[number];
 
-/** Scenario-to-character mapping (ordered to match default_agents array index) */
+/** Room-to-character mapping (ordered to match default_agents array index) */
 export const SCENARIO_CHARACTERS: Record<string, CharacterName[]> = {
-  agent_town: [
-    "Isabella_Rodriguez", "Klaus_Mueller", "Carlos_Gomez",
-    "Yuriko_Yamamoto", "Hailey_Johnson",
+  late_night_show: [
+    "Latoya_Williams", "Tom_Moreno", "Maria_Lopez", "Ryan_Park",
+    "Jennifer_Moore", "Giorgio_Rossi", "John_Lin", "Carmen_Ortiz",
+    "Sam_Moore", "Isabella_Rodriguez",
   ],
-  college_dorm: [
-    "Eddy_Lin", "Abigail_Chen", "Ryan_Park",
-    "Mei_Lin", "Sam_Moore",
+  science_salon: [
+    "Ayesha_Khan", "Adam_Smith", "Tamara_Taylor", "Klaus_Mueller",
+    "Mei_Lin", "Francisco_Lopez", "Jane_Moreno", "Rajiv_Patel",
+    "Abigail_Chen", "Carlos_Gomez",
   ],
-  startup_office: [
-    "Adam_Smith", "Jennifer_Moore", "Giorgio_Rossi",
-    "Latoya_Williams", "Ayesha_Khan",
+  pitch_room: [
+    "Mei_Lin", "Sam_Moore", "Ayesha_Khan", "Klaus_Mueller",
+    "Latoya_Williams", "Wolfgang_Schulz", "Yuriko_Yamamoto",
+    "Tom_Moreno", "Jennifer_Moore", "Rajiv_Patel",
   ],
-  debate_club: [
-    "Wolfgang_Schulz", "Carmen_Ortiz", "Arthur_Burton",
-    "Jane_Moreno", "Tom_Moreno",
+  culture_club: [
+    "Isabella_Rodriguez", "Eddy_Lin", "Carmen_Ortiz", "Francisco_Lopez",
+    "Latoya_Williams", "John_Lin", "Jane_Moreno", "Hailey_Johnson",
+    "Ryan_Park", "Maria_Lopez",
   ],
-  dinner_table: [
-    "John_Lin", "Maria_Lopez", "Klaus_Mueller",
-    "Isabella_Rodriguez", "Mei_Lin",
+  game_night: [
+    "Giorgio_Rossi", "Abigail_Chen", "Tom_Moreno", "Tamara_Taylor",
+    "Carlos_Gomez", "Mei_Lin", "Arthur_Burton", "Carmen_Ortiz",
+    "Sam_Moore", "Hailey_Johnson",
   ],
 };
 
