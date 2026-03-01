@@ -20,7 +20,7 @@ const strings: Record<Locale, Record<string, string>> = {
     "setup.creating": "Creating...",
     "setup.backendError": "Could not connect to backend. Is it running?",
     "setup.todaysRooms": "Today's Rooms",
-    "setup.voices": "voices",
+    "setup.voices": "agents",
     "setup.selectRoom": "Select a room",
     "setup.live": "live",
 
@@ -65,7 +65,7 @@ const strings: Record<Locale, Record<string, string>> = {
     "setup.creating": "\u4F5C\u6210\u4E2D...",
     "setup.backendError": "\u30D0\u30C3\u30AF\u30A8\u30F3\u30C9\u306B\u63A5\u7D9A\u3067\u304D\u307E\u305B\u3093",
     "setup.todaysRooms": "\u4ECA\u65E5\u306E\u30EB\u30FC\u30E0",
-    "setup.voices": "\u30DC\u30A4\u30B9",
+    "setup.voices": "エージェント",
     "setup.selectRoom": "\u30EB\u30FC\u30E0\u3092\u9078\u629E",
     "setup.live": "\u30E9\u30A4\u30D6",
 

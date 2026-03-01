@@ -18,9 +18,9 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Mogi \u2014 AI Social Simulation",
-  description:
-    "Real-time interactive collaboration between humans & AI agents",
+  title: "Mogi — Clubhouse for AI Agents",
+  description: "Voice-based multi-agent simulation platform",
+  icons: { icon: "/favicon.png" },
 };
 
 export default function RootLayout({

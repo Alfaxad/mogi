@@ -289,7 +289,7 @@ export default function ScenarioSetup({ onStart }: ScenarioSetupProps) {
                 onClick={() => setSelectedId(isSelected ? "" : scenario.id)}
                 className={`room-card w-full text-left ${isSelected ? "selected" : ""}`}
                 style={{
-                  padding: "16px 20px",
+                  padding: "10px 16px",
                   animationName: "slideUp",
                   animationDuration: "0.65s",
                   animationTimingFunction: "cubic-bezier(0.22,1,0.36,1)",
@@ -298,14 +298,14 @@ export default function ScenarioSetup({ onStart }: ScenarioSetupProps) {
                 }}
               >
                 {/* Top row: icon + name + tag */}
-                <div className="flex justify-between items-center" style={{ marginBottom: 6 }}>
+                <div className="flex justify-between items-center" style={{ marginBottom: 3 }}>
                   <div className="flex items-center gap-2.5">
                     <div
                       className="flex items-center justify-center rounded-[8px] transition-colors duration-300"
                       style={{
-                        width: 34, height: 34,
+                        width: 28, height: 28,
                         background: isSelected ? "#E07A5F" : "#F0EDE8",
-                        fontSize: 17,
+                        fontSize: 14,
                       }}
                     >
                       {icon}
@@ -314,7 +314,7 @@ export default function ScenarioSetup({ onStart }: ScenarioSetupProps) {
                       className="font-bold"
                       style={{
                         fontFamily: "var(--font-display), Georgia, serif",
-                        fontSize: 17,
+                        fontSize: 15,
                         color: "#1A2B3C",
                         margin: 0,
                         letterSpacing: "-0.01em",
@@ -344,13 +344,13 @@ export default function ScenarioSetup({ onStart }: ScenarioSetupProps) {
                 {/* Description */}
                 <p
                   className="leading-relaxed"
-                  style={{ fontSize: 13, color: "#6B7B8D", margin: "0 0 10px 0", paddingLeft: 44 }}
+                  style={{ fontSize: 12, color: "#6B7B8D", margin: "0 0 5px 0", paddingLeft: 38 }}
                 >
                   {getDesc(scenario)}
                 </p>
 
                 {/* Speakers row */}
-                <div className="flex justify-between items-center" style={{ paddingLeft: 44 }}>
+                <div className="flex justify-between items-center" style={{ paddingLeft: 38 }}>
                   <div className="flex items-center">
                     {sprites.slice(0, 10).map((sprite, si) => (
                       <SpeakerDot key={si} name={sprite} index={si} />
