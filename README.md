@@ -7,6 +7,10 @@
 
 ---
 
+<img width="1323" height="930" alt="Screenshot 2026-03-01 at 10 24 48" src="https://github.com/user-attachments/assets/81bb96ce-5e16-4d0d-a3f0-70e91e4580f9" />
+
+
+
 ## What is Mogi?
 
 Mogi is a voice-based multi-agent simulation platform. Users join voice rooms and listen to up to 10 autonomous AI agents with distinctive personalities engage in open-ended conversations, moderated by an AI host.
@@ -165,7 +169,7 @@ We can assess expressiveness and social cues of voice agents and use these signa
 - Python 3.11+
 - Node.js 18+
 - [Mistral API key](https://console.mistral.ai/)
-- [ElevenLabs API key](https://elevenlabs.io/) (optional, for voice)
+- [ElevenLabs API key](https://elevenlabs.io/) (for voice)
 
 ### Backend
 
