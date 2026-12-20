@@ -317,4 +317,4 @@ Modal will print the deployed URL (e.g., `https://your-user--mogi-backend-fastap
 
 ## License
 
-MIT
+The original application code and documentation by Alfaxad Eyembe are licensed under [MIT + No Claude (MITNC-1.0)](LICENSE). Third-party materials are governed by their respective license terms.
